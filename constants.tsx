@@ -1,48 +1,8 @@
 
 import { GalleryItem, PortfolioData, Template } from './types';
+import { ALL_IMPORTED_TEMPLATES } from './src/lib/imported_templates';
 
-export const TEMPLATES: Template[] = [
-  {
-    id: 'minimal-dev',
-    name: 'Terminal',
-    description: 'A clean, code-focused layout for backend engineers. High contrast, mono fonts.',
-    bestFor: 'Developer',
-    previewImage: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80',
-    tags: ['Fast', 'Minimal', 'Dark']
-  },
-  {
-    id: 'visual-creative',
-    name: 'Canvas',
-    description: 'Image-heavy grid layout for visual storytellers and UI designers.',
-    bestFor: 'Designer',
-    previewImage: 'https://images.unsplash.com/photo-1509343256512-d77a5cb3791b?w=600&q=80',
-    tags: ['Gallery', 'Visual', 'Modern']
-  },
-  {
-    id: 'corporate-pro',
-    name: 'Executive',
-    description: 'Polished, structured layout for business professionals and product managers.',
-    bestFor: 'Product Manager',
-    previewImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&q=80',
-    tags: ['Clean', 'Structured', 'Professional']
-  },
-  {
-    id: 'minimal-clean-1',
-    name: 'Ghost',
-    description: 'A whisper-quiet, typography-focused layout. Perfect for writers and minimalists.',
-    bestFor: 'Minimalist',
-    previewImage: 'https://images.unsplash.com/photo-1544476915-ed1370594142?w=600&q=80',
-    tags: ['Typography', 'Minimal', 'Light']
-  },
-  {
-    id: 'bento-dark-1',
-    name: 'Bento Master',
-    description: 'High-density grid layout for businesses with lots of impact projects.',
-    bestFor: 'Creative Agency',
-    previewImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80',
-    tags: ['Bento', 'Dark', 'Grid']
-  }
-];
+export const TEMPLATES: Template[] = ALL_IMPORTED_TEMPLATES;
 
 const createDemoData = (
   name: string,

@@ -6,7 +6,7 @@ import { Loader2, Github, AlertTriangle } from 'lucide-react';
 
 const AuthCallbackPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { handleGitHubCallback } = useAuth();
+  useAuth();
   const navigate = useNavigate();
   const processed = useRef(false);
 
@@ -26,7 +26,7 @@ const AuthCallbackPage: React.FC = () => {
     } else if (error) {
       navigate('/login?error=' + error);
     }
-  }, [searchParams, handleGitHubCallback, navigate]);
+  }, [searchParams, navigate]);
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">

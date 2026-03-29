@@ -1,0 +1,298 @@
+export const ArchitecturalTemplate = {
+  Configuration: {
+    id: "arch-high-end",
+    name: "Apex Studio",
+    aesthetic: "High-End Architectural Portfolio",
+    variants: [
+            "Non-animated",
+            "Image-heavy",
+            "Sidebar Navigation"
+        ],
+    requiresProfileImage: false,
+    layoutType: "sidebar-fixed",
+    animationsEnabled: false,
+    primaryFont: "Syne", // Using existing font from index.html
+    secondaryFont: "Inter",
+    accentColor: "#F8FAF8", // Off-white
+    backgroundColor: "#0F0F0F" // Deep matte black
+    },
+
+  DynamicFormSchema: {
+    identity: [
+            { key: "firmName", label: "Architecture Firm Name", type: "text", placeholder: "e.g. Studio Maven"
+            },
+            { key: "tagline", label: "Studio Tagline", type: "text", placeholder: "e.g. Redefining modern living."
+            },
+            { key: "email", label: "Inquiry Email", type: "email"
+            }
+        ],
+    gallery: {
+      label: "Project Portfolio",
+      itemFields: [
+                { key: "title", label: "Project Title", type: "text"
+                },
+                { key: "year", label: "Completion Year", type: "text"
+                },
+                { key: "location", label: "Location", type: "text"
+                },
+                { key: "heroImage", label: "Main Feature Image URL", type: "text"
+                },
+                { key: "description", label: "Design Summary", type: "textarea"
+                }
+            ]
+        },
+    contact: [
+            { key: "address", label: "Physical Office Address", type: "text"
+            },
+            { key: "instagram", label: "Instagram Profile", type: "text"
+            }
+        ]
+    },
+
+  DemoData: {
+    firmName: "Aethelgard Architects",
+    tagline: "Light. Space. Structure.",
+    email: "contact@aethelgard.arch",
+    address: "1284 Nordic Way, Oslo, Norway",
+    instagram: "@aethelgard_arch",
+    projects: [
+            {
+        id: "p1",
+        title: "The Glass Pavilion",
+        year: "2023",
+        location: "Stockholm, Sweden",
+        heroImage: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop",
+        description: "A seamless integration of interior and exterior spaces, utilizing floor-to-ceiling structural glazing."
+            },
+            {
+        id: "p2",
+        title: "Monolith Residence",
+        year: "2022",
+        location: "Aspen, CO",
+        heroImage: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=2000&auto=format&fit=crop",
+        description: "Concrete and cedar retreat designed to withstand extreme mountain climates while maintaining a minimal footprint."
+            },
+            {
+        id: "p3",
+        title: "Urban Loft Conversion",
+        year: "2021",
+        location: "Berlin, Germany",
+        heroImage: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=2000&auto=format&fit=crop",
+        description: "Repurposing industrial heritage into a multi-functional creative living space."
+            }
+        ]
+    },
+
+  FullSourceCode: `
+import React,
+    { useState
+    } from 'react';
+import { 
+  Instagram, 
+  Mail, 
+  MapPin, 
+  ArrowUpRight, 
+  Menu, 
+  X,
+  Linkedin,
+  Clock
+    } from 'lucide-react';
+
+const TemplateView = ({ data
+    }) => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen
+        ] = useState(false);
+  const [activeProject, setActiveProject
+        ] = useState(null);
+
+  const {
+    firmName = "Architectural Studio",
+    tagline = "Defining Space",
+    email = "contact@studio.com",
+    address = "Global Studio",
+    instagram = "@studio",
+    projects = []
+        } = data;
+
+  return (
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#0F0F0F] text-[#F8FAF8] font-sans selection:bg-[#F8FAF8] selection:text-[#0F0F0F]">
+      
+      { /* Sidebar Navigation */}
+      <aside className="md:fixed md:w-64 lg:w-80 h-auto md:h-screen border-b md:border-b-0 md:border-r border-white/10 p-8 flex flex-col justify-between z-50 bg-[#0F0F0F]">
+        <div>
+          <div className="flex items-center justify-between md:block">
+            <h1 className="text-xl md:text-2xl font-display font-medium uppercase tracking-[0.2em] mb-2 leading-tight">
+              {firmName
+        }
+            </h1>
+            <button className="md:hidden" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)
+        }>
+              {isMobileMenuOpen ? <X /> : <Menu />
+        }
+            </button>
+          </div>
+          
+          <p className="text-[10px] md:text-xs font-mono text-white/40 uppercase tracking-widest mt-2">
+            {tagline
+        }
+          </p>
+
+          <nav className={\`mt-12 space-y-4 md:block \${isMobileMenuOpen ? 'block' : 'hidden'
+            }\`
+        }>
+            <ul className="space-y-6 font-mono text-[10px] uppercase tracking-[0.3em]">
+              <li><a href="#work" className="hover:text-white/60 transition-colors block">01 / Projects</a></li>
+              <li><a href="#about" className="hover:text-white/60 transition-colors block">02 / Profile</a></li>
+              <li><a href="#contact" className="hover:text-white/60 transition-colors block">03 / Inquiries</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div className="hidden md:block">
+          <div className="space-y-4 pb-4">
+            <div className="flex items-center gap-3 text-white/30 hover:text-white transition-colors">
+              <Instagram className="w-4 h-4" />
+              <span className="text-[9px] font-mono uppercase tracking-widest leading-none">{instagram
+        }</span>
+            </div>
+            <div className="flex items-start gap-3 text-white/30 hover:text-white transition-colors">
+              <MapPin className="w-4 h-4 mt-1" />
+              <span className="text-[9px] font-mono uppercase tracking-widest leading-relaxed">
+                {address
+        }
+              </span>
+            </div>
+          </div>
+          <div className="pt-8 border-t border-white/5">
+            <p className="text-[8px] font-mono text-white/20 uppercase tracking-[0.2em]">
+              © {new Date().getFullYear()
+        } / Apex Studio Package
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      { /* Main Content Area */}
+      <main className="md:ml-64 lg:ml-80 flex-1">
+        
+        { /* Project Gallery - Vertical Flow */}
+        <section id="work" className="p-4 md:p-12 lg:p-20 space-y-24 md:space-y-40">
+          {projects.map((proj, idx) => (
+            <div 
+              key={proj.id
+            } 
+              className="group cursor-crosshair"
+              onMouseEnter={() => setActiveProject(proj.id)
+            }
+              onMouseLeave={() => setActiveProject(null)
+            }
+            >
+              <div className="overflow-hidden bg-[#1A1A1A] aspect-[16/10] relative">
+                <img 
+                  src={proj.heroImage
+            } 
+                  alt={proj.title
+            } 
+                  className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-1000"
+                />
+                
+                { /* Image Overlay Label */}
+                <div className="absolute bottom-10 left-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                   <div className="bg-white text-black px-6 py-3 font-mono text-[10px] uppercase tracking-widest flex items-center gap-2">
+                     Explore Project <ArrowUpRight className="w-3 h-3" />
+                   </div>
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                  <div className="flex items-center gap-4 mb-2">
+                    <span className="text-[8px] font-mono text-white/30 px-2 py-0.5 border border-white/10 rounded-full">
+                      P.{String(idx + 1).padStart(2, '0')
+            }
+                    </span>
+                    <h2 className="text-2xl md:text-3xl font-display font-light uppercase tracking-tighter italic">
+                      {proj.title
+            }
+                    </h2>
+                  </div>
+                  <div className="flex gap-4 font-mono text-[9px] text-white/40 uppercase tracking-widest ml-12">
+                     <span>{proj.location
+            }</span>
+                     <span>/</span>
+                     <span>{proj.year
+            }</span>
+                  </div>
+                </div>
+                
+                <p className="max-w-xs text-xs font-light text-white/50 leading-relaxed font-mono tracking-tight md:text-right">
+                  {proj.description
+            }
+                </p>
+              </div>
+            </div>
+          ))
+        }
+        </section>
+
+        { /* Studio Profile Section */}
+        <section id="about" className="px-4 md:px-12 lg:px-20 py-40 bg-[#0A0A0A] border-y border-white/5">
+           <div className="max-w-4xl mx-auto">
+              <span className="text-[10px] font-mono text-white/30 uppercase tracking-[0.4em] block mb-8">02 / Studio Profile</span>
+              <h3 className="text-4xl md:text-6xl font-display font-light leading-[1.1] mb-12 italic">
+                We believe in the silent <br /> 
+                <span className="text-white/30">dialogue between</span> <br />
+                light and material.
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 text-sm text-white/60 font-mono leading-relaxed tracking-tight">
+                <p>
+                  Apex Studio is a research-driven architectural practice that operates at the intersection of cultural heritage and environmental sustainability. Each project is a unique exploration of site-specificity.
+                </p>
+                <p>
+                  Our work spans from private residential havens to public cultural institutions, always seeking to refine the essence of sanctuary within the modern landscape.
+                </p>
+              </div>
+           </div>
+        </section>
+
+        { /* Footer / Contact */}
+        <footer id="contact" className="px-4 md:px-12 lg:px-20 py-24 flex flex-col items-center justify-center text-center">
+           <span className="text-[10px] font-mono text-white/30 uppercase tracking-[0.4em] mb-6">Start a Conversation</span>
+           <a 
+            href={\`mailto:\${email
+            }\`
+        } 
+            className="text-3xl md:text-5xl font-display font-medium hover:italic transition-all duration-500 underline underline-offset-[12px] decoration-1 decoration-white/20 hover:decoration-white"
+           >
+            {email
+        }
+           </a>
+           
+           <div className="mt-20 flex gap-12 font-mono text-[9px] uppercase tracking-widest text-white/20">
+              <a href="#" className="hover:text-white transition-colors tracking-[0.5em]">Instagram</a>
+              <a href="#" className="hover:text-white transition-colors tracking-[0.5em]">LinkedIn</a>
+           </div>
+        </footer>
+
+      </main>
+
+      { /* Global CSS Inject for Fonts */}
+      <style dangerouslySetInnerHTML={
+            { __html: \`
+        @import url('https: //fonts.googleapis.com/css2?family=Syne:wght@400;500;600&family=Inter:wght@300;400&family=JetBrains+Mono&display=swap');
+        .font-display { font-family: 'Syne', sans-serif;
+                }
+        .font-mono { font-family: 'JetBrains Mono', monospace;
+                }
+        html { scroll-behavior: smooth;
+                }
+      \`
+            }
+        } />
+    </div>
+  );
+    };
+
+export default TemplateView;
+  `
+};

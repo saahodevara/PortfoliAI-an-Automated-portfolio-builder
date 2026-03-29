@@ -1,361 +1,667 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useAuth } from '../context/AuthContext';
+import IsolatedPreview from '../components/IsolatedPreview';
+import ReactDOMServer from 'react-dom/server';
 import PortfolioView from '../components/PortfolioView';
-import { 
-  Rocket, Github, CheckCircle, Loader2, Link as LinkIcon, Download, Cloud, X 
+import {
+  Github, CheckCircle, Loader2, Link as LinkIcon,
+  Download, Cloud, X, Globe, ArrowRight, Lock, Eye,
+  GitBranch, FileCode, BookOpen, ExternalLink, Copy, Check,
+  MoreHorizontal,
 } from 'lucide-react';
 import { TEMPLATES } from '../constants';
 import JSZip from 'jszip';
+import { publishPortfolio, PublishedCategory } from '../src/lib/publishPortfolio';
+import {
+  getGitHubUser, createRepo, pushPortfolioFiles, buildReadme,
+  GHUser,
+} from '../src/lib/githubApi';
 
-interface GithubSyncModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSync: (data: { name: string; description: string; visibility: 'public' | 'private' }) => void;
-  isSyncing: boolean;
-  isGithubConnected: boolean;
-  isAuthLoading: boolean;
-  onConnectGithub: () => void;
+/* ══════════════════════════════════════════════════════════
+   GitHub Panel (drawer)
+   ══════════════════════════════════════════════════════════ */
+
+type Step = 'connect' | 'configure' | 'pushing' | 'done';
+
+interface PushStep {
+  id: string;
+  label: string;
+  status: 'pending' | 'active' | 'done' | 'error';
 }
 
-const GithubSyncModal: React.FC<GithubSyncModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  onSync, 
-  isSyncing,
-  isGithubConnected,
-  isAuthLoading,
-  onConnectGithub
+interface GitHubPanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+  githubToken: string | null;
+  onConnectGitHub: () => Promise<void>;
+  portfolioData: any;
+  templateName: string;
+}
+
+const GitHubPanel: React.FC<GitHubPanelProps> = ({
+  isOpen, onClose, githubToken, onConnectGitHub, portfolioData, templateName,
 }) => {
+  const [step, setStep] = useState<Step>('connect');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [ghUser, setGhUser] = useState<GHUser | null>(null);
+
+  // Form state
   const [repoName, setRepoName] = useState('');
   const [description, setDescription] = useState('');
-  const [visibility, setVisibility] = useState<'public' | 'private'>('private');
+  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+
+  // Push state
+  const [pushSteps, setPushSteps] = useState<PushStep[]>([]);
+  const [repoUrl, setRepoUrl] = useState('');
+  const [pagesUrl, setPagesUrl] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  // When token is already available on mount / changes
+  useEffect(() => {
+    if (githubToken && step === 'connect') {
+      fetchGhUser(githubToken);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [githubToken]);
+
+  const fetchGhUser = async (token: string) => {
+    try {
+      const u = await getGitHubUser(token);
+      setGhUser(u);
+      setRepoName(`${u.login}-portfolio`);
+      setDescription(`${portfolioData.name || u.name}'s portfolio built with PortfoliAI`);
+      setStep('configure');
+    } catch {
+      // token invalid — stay on connect
+    }
+  };
+
+  const handleConnect = async () => {
+    // Clear any stale cached token that may lack the public_repo scope
+    sessionStorage.removeItem('gh_token');
+    setAuthLoading(true);
+    try {
+      await onConnectGitHub();
+      // token is now in context — the useEffect above will fire
+    } catch (e: any) {
+      alert('GitHub login failed: ' + e.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const setStepStatus = (id: string, status: PushStep['status']) =>
+    setPushSteps(prev => prev.map(s => s.id === id ? { ...s, status } : s));
+
+  const handlePush = async () => {
+    if (!githubToken || !ghUser) return;
+
+    const steps: PushStep[] = [
+      { id: 'repo', label: 'Creating GitHub repository', status: 'pending' },
+      { id: 'html', label: 'Generating portfolio HTML', status: 'pending' },
+      { id: 'commit', label: 'Pushing files to GitHub', status: 'pending' },
+      { id: 'done', label: 'Done!', status: 'pending' },
+    ];
+    setPushSteps(steps);
+    setStep('pushing');
+
+    try {
+      // ① Create repo
+      setStepStatus('repo', 'active');
+      const repo = await createRepo(githubToken, repoName, description, visibility === 'private');
+      setStepStatus('repo', 'done');
+
+      // ② Generate HTML
+      setStepStatus('html', 'active');
+      const el = document.getElementById('preview-container');
+      const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>${portfolioData.name || 'Portfolio'} | ${templateName}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+${el ? el.innerHTML : '<p>Portfolio</p>'}
+</body>
+</html>`;
+      setStepStatus('html', 'done');
+
+      // ③ Commit files
+      setStepStatus('commit', 'active');
+      const readme = buildReadme(ghUser.name || ghUser.login, repo.full_name, description);
+      await pushPortfolioFiles(githubToken, ghUser.login, repoName, [
+        { path: 'index.html', content: htmlContent },
+        { path: 'portfolio-data.json', content: JSON.stringify(portfolioData, null, 2) },
+        { path: 'README.md', content: readme },
+      ]);
+      setStepStatus('commit', 'done');
+
+      // ④ Done
+      setStepStatus('done', 'done');
+      setRepoUrl(repo.html_url);
+      setPagesUrl(`https://${ghUser.login}.github.io/${repoName}`);
+      setStep('done');
+    } catch (err: any) {
+      // Mark the active step as error
+      setPushSteps(prev =>
+        prev.map(s => s.status === 'active' ? { ...s, status: 'error' } : s),
+      );
+      alert('Push failed: ' + err.message);
+      setStep('configure');
+    }
+  };
+
+  const copyBadge = () => {
+    navigator.clipboard.writeText(
+      `[![Portfolio](https://img.shields.io/badge/Portfolio-Live-brightgreen)](${pagesUrl})`,
+    );
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const reset = () => {
+    setStep(githubToken ? 'configure' : 'connect');
+    setRepoUrl('');
+    setPagesUrl('');
+    setPushSteps([]);
+  };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex justify-end">
-       {/* Backdrop */}
-       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-       
-       {/* Drawer */}
-       <div className="relative w-full max-w-md bg-[#111] border-l border-white/10 h-full p-8 shadow-2xl animate-in slide-in-from-right duration-300 flex flex-col">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-xl font-bold font-display text-white">Sync to GitHub</h2>
-            <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
-              <X className="w-5 h-5" />
-            </button>
+    <div className="fixed inset-0 z-[9999] flex justify-end">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="relative w-full max-w-md h-full shadow-2xl flex flex-col overflow-hidden"
+        style={{ background: 'var(--bg-surface)', borderLeft: '1px solid var(--border)' }}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-5 flex-shrink-0"
+          style={{ borderBottom: '1px solid var(--border)' }}>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+              style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+              <Github className="w-4 h-4" style={{ color: 'var(--text-primary)' }} />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-sm" style={{ color: 'var(--text-primary)' }}>
+                Push to GitHub
+              </h2>
+              {ghUser && (
+                <p className="text-xs font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  @{ghUser.login}
+                </p>
+              )}
+            </div>
           </div>
+          <button onClick={onClose} className="btn-icon"><X className="w-4 h-4" /></button>
+        </div>
 
-          {!isGithubConnected ? (
-             <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 animate-in fade-in zoom-in duration-500">
-                <div className="w-24 h-24 bg-slate-900 rounded-3xl flex items-center justify-center border border-slate-800 shadow-2xl mb-4 relative overflow-hidden group">
-                  <div className="absolute inset-0 bg-[#ccff00]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <Github className="w-10 h-10 text-white" />
+        {/* Step indicator */}
+        <div className="flex px-6 py-3 gap-2 flex-shrink-0"
+          style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-elevated)' }}>
+          {(['connect', 'configure', 'pushing', 'done'] as Step[]).map((s, i) => {
+            const active = s === step;
+            const past = (['connect', 'configure', 'pushing', 'done'] as Step[]).indexOf(step) > i;
+            return (
+              <React.Fragment key={s}>
+                <div className="flex items-center gap-1.5">
+                  <div
+                    className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-all"
+                    style={{
+                      background: active ? 'var(--accent)' : past ? 'rgba(52,211,153,0.2)' : 'var(--bg-surface)',
+                      border: `1px solid ${active ? 'var(--accent)' : past ? 'rgba(52,211,153,0.5)' : 'var(--border)'}`,
+                      color: active ? '#fff' : past ? 'var(--success)' : 'var(--text-muted)',
+                    }}
+                  >
+                    {past ? <Check className="w-3 h-3" /> : i + 1}
+                  </div>
+                  <span className="text-[10px] font-mono capitalize hidden sm:block"
+                    style={{ color: active ? 'var(--text-primary)' : 'var(--text-muted)' }}>
+                    {s === 'connect' ? 'Auth' : s === 'configure' ? 'Config' : s === 'pushing' ? 'Push' : 'Done'}
+                  </span>
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white mb-2">Authorization Required</h3>
-                  <p className="text-slate-400 text-sm leading-relaxed max-w-xs mx-auto">
-                    To create repositories and push code, you must authorize Portfoli AI to access your GitHub account.
+                {i < 3 && <div className="flex-1 h-px mt-2.5" style={{ background: 'var(--border)' }} />}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-6">
+
+          {/* ── CONNECT ── */}
+          {step === 'connect' && (
+            <div className="flex flex-col items-center justify-center h-full text-center gap-6">
+              <div className="w-20 h-20 rounded-3xl flex items-center justify-center"
+                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                <Github className="w-10 h-10" style={{ color: 'var(--text-primary)' }} />
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-lg mb-2" style={{ color: 'var(--text-primary)' }}>
+                  Connect your GitHub account
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  Authorise PortfoliAI to create repositories and push code on your behalf.
+                  We only request the <code className="px-1 py-0.5 rounded text-xs"
+                    style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                    public_repo
+                  </code> scope.
+                </p>
+              </div>
+              <div className="w-full space-y-3">
+                <button onClick={handleConnect} disabled={authLoading}
+                  className="btn-primary w-full gap-2 justify-center">
+                  {authLoading
+                    ? <Loader2 className="w-4 h-4 animate-spin" />
+                    : <Github className="w-4 h-4" />}
+                  {authLoading ? 'Connecting…' : 'Sign in with GitHub'}
+                </button>
+                <p className="text-xs text-center" style={{ color: 'var(--text-muted)' }}>
+                  You will be redirected to GitHub to authorise the app.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* ── CONFIGURE ── */}
+          {step === 'configure' && (
+            <div className="space-y-5">
+              {ghUser && (
+                <div className="flex items-center gap-3 p-3 rounded-xl"
+                  style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                  <img src={ghUser.avatar_url} alt={ghUser.login}
+                    className="w-9 h-9 rounded-full" />
+                  <div>
+                    <p className="font-display font-bold text-sm" style={{ color: 'var(--text-primary)' }}>
+                      {ghUser.name || ghUser.login}
+                    </p>
+                    <p className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+                      @{ghUser.login}
+                    </p>
+                  </div>
+                  <CheckCircle className="w-4 h-4 ml-auto" style={{ color: 'var(--success)' }} />
+                </div>
+              )}
+
+              <div className="form-field">
+                <label className="form-label">Repository name</label>
+                <input type="text" value={repoName} onChange={e => setRepoName(e.target.value)}
+                  className="form-input" placeholder="my-portfolio" />
+                {ghUser && repoName && (
+                  <p className="text-xs font-mono mt-1.5" style={{ color: 'var(--text-muted)' }}>
+                    github.com/{ghUser.login}/{repoName}
+                  </p>
+                )}
+              </div>
+
+              <div className="form-field">
+                <label className="form-label">Description</label>
+                <textarea value={description} onChange={e => setDescription(e.target.value)}
+                  className="form-textarea" rows={2}
+                  placeholder="A professional portfolio…" />
+              </div>
+
+              <div className="space-y-2">
+                <label className="form-label">Visibility</label>
+                {(['public', 'private'] as const).map(v => (
+                  <label key={v} onClick={() => setVisibility(v)}
+                    className="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all"
+                    style={{
+                      background: visibility === v ? 'var(--accent-dim)' : 'var(--bg-elevated)',
+                      border: `1px solid ${visibility === v ? 'var(--accent)' : 'var(--border)'}`,
+                    }}>
+                    <div className="w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0"
+                      style={{ borderColor: visibility === v ? 'var(--accent)' : 'var(--border)' }}>
+                      {visibility === v && (
+                        <div className="w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} />
+                      )}
+                    </div>
+                    {v === 'public' ? <Eye className="w-4 h-4" style={{ color: 'var(--text-muted)' }} />
+                      : <Lock className="w-4 h-4" style={{ color: 'var(--text-muted)' }} />}
+                    <div>
+                      <p className="font-display font-bold text-sm capitalize"
+                        style={{ color: 'var(--text-primary)' }}>{v}</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {v === 'public' ? 'Discoverable by everyone. Required for GitHub Pages.' : 'Only you can access.'}
+                      </p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+
+              {/* Files preview */}
+              <div className="rounded-xl overflow-hidden"
+                style={{ border: '1px solid var(--border)' }}>
+                <p className="text-[10px] font-mono uppercase tracking-widest px-3 py-2"
+                  style={{ background: 'var(--bg-elevated)', color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>
+                  Files that will be pushed
+                </p>
+                {[
+                  { icon: <FileCode className="w-3.5 h-3.5" />, name: 'index.html', desc: 'Standalone portfolio page' },
+                  { icon: <BookOpen className="w-3.5 h-3.5" />, name: 'README.md', desc: 'Repo description & Pages setup guide' },
+                  { icon: <GitBranch className="w-3.5 h-3.5" />, name: 'portfolio-data.json', desc: 'Raw portfolio data' },
+                ].map(f => (
+                  <div key={f.name} className="flex items-center gap-3 px-3 py-2.5"
+                    style={{ borderBottom: '1px solid var(--border)' }}>
+                    <span style={{ color: 'var(--accent)' }}>{f.icon}</span>
+                    <div>
+                      <p className="text-xs font-mono font-bold" style={{ color: 'var(--text-primary)' }}>{f.name}</p>
+                      <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{f.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ── PUSHING ── */}
+          {step === 'pushing' && (
+            <div className="space-y-4">
+              <p className="text-sm font-display" style={{ color: 'var(--text-secondary)' }}>
+                Pushing your portfolio to <strong style={{ color: 'var(--text-primary)' }}>github.com/{ghUser?.login}/{repoName}</strong>…
+              </p>
+              <div className="space-y-3">
+                {pushSteps.map(s => (
+                  <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl transition-all"
+                    style={{
+                      background: s.status === 'done' ? 'rgba(52,211,153,0.07)'
+                        : s.status === 'active' ? 'var(--accent-dim)'
+                          : s.status === 'error' ? 'rgba(239,68,68,0.07)'
+                            : 'var(--bg-elevated)',
+                      border: `1px solid ${s.status === 'done' ? 'rgba(52,211,153,0.3)'
+                        : s.status === 'active' ? 'var(--accent)'
+                          : s.status === 'error' ? 'rgba(239,68,68,0.3)'
+                            : 'var(--border)'}`,
+                    }}>
+                    <div className="w-5 h-5 flex-shrink-0">
+                      {s.status === 'done' && <CheckCircle className="w-5 h-5" style={{ color: 'var(--success)' }} />}
+                      {s.status === 'active' && <Loader2 className="w-5 h-5 animate-spin" style={{ color: 'var(--accent)' }} />}
+                      {s.status === 'error' && <X className="w-5 h-5 text-red-400" />}
+                      {s.status === 'pending' && (
+                        <div className="w-5 h-5 rounded-full" style={{ border: '1px solid var(--border)' }} />
+                      )}
+                    </div>
+                    <span className="text-sm font-display" style={{
+                      color: s.status === 'pending' ? 'var(--text-muted)' : 'var(--text-primary)',
+                    }}>{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ── DONE ── */}
+          {step === 'done' && (
+            <div className="space-y-5">
+              <div className="p-5 rounded-2xl text-center"
+                style={{ background: 'rgba(52,211,153,0.07)', border: '1px solid rgba(52,211,153,0.3)' }}>
+                <CheckCircle className="w-10 h-10 mx-auto mb-3" style={{ color: 'var(--success)' }} />
+                <h3 className="font-display font-bold text-lg mb-1" style={{ color: 'var(--text-primary)' }}>
+                  Portfolio Pushed! 🚀
+                </h3>
+                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  Your portfolio is now on GitHub.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center justify-between p-3 rounded-xl group transition-all"
+                  style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                  <div className="flex items-center gap-2">
+                    <Github className="w-4 h-4" style={{ color: 'var(--text-primary)' }} />
+                    <span className="text-sm font-mono font-bold" style={{ color: 'var(--text-primary)' }}>
+                      View Repository
+                    </span>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"
+                    style={{ color: 'var(--text-muted)' }} />
+                </a>
+
+                <div className="p-3 rounded-xl" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                  <p className="text-xs font-mono uppercase tracking-widest mb-2"
+                    style={{ color: 'var(--text-muted)' }}>GitHub Pages URL</p>
+                  <div className="flex items-center gap-2">
+                    <code className="text-xs font-mono flex-1 truncate" style={{ color: 'var(--accent)' }}>
+                      {pagesUrl}
+                    </code>
+                    <button onClick={copyBadge}
+                      className="btn-icon w-7 h-7 flex-shrink-0" title="Copy README badge">
+                      {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  <p className="text-[10px] mt-2" style={{ color: 'var(--text-muted)' }}>
+                    Enable in repo Settings → Pages → Deploy from Branch (main)
                   </p>
                 </div>
-                <button 
-                  onClick={onConnectGithub}
-                  disabled={isAuthLoading}
-                  className="w-full py-4 bg-[#24292e] hover:bg-[#2f363d] text-white rounded-xl font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-3 border border-white/10 hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isAuthLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Github className="w-4 h-4" />}
-                  {isAuthLoading ? 'Connecting...' : 'Connect GitHub'}
-                </button>
-             </div>
-          ) : (
-            <>
-              <div className="space-y-6 flex-1 overflow-y-auto animate-in fade-in slide-in-from-right-4 duration-500">
-                 <div className="space-y-2">
-                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">New repository name</label>
-                   <input 
-                     type="text" 
-                     value={repoName}
-                     onChange={e => setRepoName(e.target.value)}
-                     className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl p-4 text-white text-sm focus:border-[#ccff00] focus:outline-none transition-colors font-mono"
-                     placeholder="my-portfolio-v1"
-                   />
-                 </div>
-
-                 <div className="space-y-2">
-                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Description</label>
-                   <textarea 
-                     value={description}
-                     onChange={e => setDescription(e.target.value)}
-                     className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl p-4 text-white text-sm focus:border-[#ccff00] focus:outline-none transition-colors resize-none h-32 font-mono"
-                     placeholder="A professional portfolio generated by Portfoli AI..."
-                   />
-                 </div>
-
-                 <div className="space-y-3 pt-2">
-                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Visibility</label>
-                   
-                   <label className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${visibility === 'private' ? 'bg-[#ccff00]/5 border-[#ccff00] text-white' : 'bg-[#0a0a0a] border-white/10 text-slate-400 hover:border-white/30'}`}>
-                     <div className="mt-1">
-                       <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${visibility === 'private' ? 'border-[#ccff00]' : 'border-slate-600'}`}>
-                         {visibility === 'private' && <div className="w-2 h-2 rounded-full bg-[#ccff00]" />}
-                       </div>
-                     </div>
-                     <div>
-                       <div className="font-bold text-sm mb-0.5">Private</div>
-                       <div className="text-[10px] opacity-70 font-mono">Only you can access this repo on GitHub.com</div>
-                     </div>
-                     <input type="radio" className="hidden" name="visibility" checked={visibility === 'private'} onChange={() => setVisibility('private')} />
-                   </label>
-
-                   <label className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${visibility === 'public' ? 'bg-[#ccff00]/5 border-[#ccff00] text-white' : 'bg-[#0a0a0a] border-white/10 text-slate-400 hover:border-white/30'}`}>
-                     <div className="mt-1">
-                       <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${visibility === 'public' ? 'border-[#ccff00]' : 'border-slate-600'}`}>
-                         {visibility === 'public' && <div className="w-2 h-2 rounded-full bg-[#ccff00]" />}
-                       </div>
-                     </div>
-                     <div>
-                       <div className="font-bold text-sm mb-0.5">Public</div>
-                       <div className="text-[10px] opacity-70 font-mono">This repo will be discoverable by everyone.</div>
-                     </div>
-                     <input type="radio" className="hidden" name="visibility" checked={visibility === 'public'} onChange={() => setVisibility('public')} />
-                   </label>
-                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-white/10">
-                <button 
-                  onClick={() => onSync({ name: repoName, description, visibility })}
-                  disabled={isSyncing || !repoName}
-                  className="w-full py-4 bg-[#ccff00] hover:bg-white text-black rounded-xl font-bold uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-                >
-                  {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Github className="w-4 h-4" />}
-                  Create GitHub repository
-                </button>
-              </div>
-            </>
+              <button onClick={reset}
+                className="w-full btn-secondary gap-2 justify-center text-xs">
+                <ArrowRight className="w-3.5 h-3.5" /> Push Another Repo
+              </button>
+            </div>
           )}
-       </div>
+        </div>
+
+        {/* Footer CTA */}
+        {step === 'configure' && (
+          <div className="px-6 py-4 flex-shrink-0" style={{ borderTop: '1px solid var(--border)' }}>
+            <button onClick={handlePush} disabled={!repoName}
+              className="btn-primary w-full gap-2 justify-center">
+              <Github className="w-4 h-4" />
+              Create Repo & Push Files
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
-const ActionHeader: React.FC = () => {
+/* ══════════════════════════════════════════════════════════
+   Toast
+   ══════════════════════════════════════════════════════════ */
+type ToastType = 'sync' | 'deploy' | 'download' | 'publish' | null;
+const TOAST: Record<string, { title: string; sub: string }> = {
+  sync:     { title: 'GitHub Synced',         sub: 'Repository created successfully.' },
+  publish:  { title: 'Published to Showcase', sub: 'Visible to the community.' },
+  deploy:   { title: 'Site Deployed',         sub: 'Your portfolio is live globally.' },
+  download: { title: 'Download Ready',        sub: 'Source package prepared.' },
+};
+
+/* ══════════════════════════════════════════════════════════
+   Preview Page
+   ══════════════════════════════════════════════════════════ */
+const PreviewPage: React.FC = () => {
   const { portfolioData } = usePortfolio();
-  const { user, loginWithGitHub, isLoading: isAuthLoading } = useAuth();
-  const [syncing, setSyncing] = useState(false);
-  const [deploying, setDeploying] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [showToast, setShowToast] = useState<'sync' | 'deploy' | 'download' | null>(null);
-  const [liveUrl, setLiveUrl] = useState('');
-  const [isGithubModalOpen, setIsGithubModalOpen] = useState(false);
+  const { user, githubToken, loginWithGitHub, isLoading: isAuthLoading } = useAuth();
 
-  // Simple check for GitHub auth based on mock ID prefix
-  const isGithubConnected = user?.id?.startsWith('gh_') || false;
+  const [deploying, setDeploying]     = useState(false);
+  const [publishing, setPublishing]   = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [toast, setToast]             = useState<ToastType>(null);
+  const [liveUrl, setLiveUrl]         = useState('');
+  const [githubPanel, setGithubPanel] = useState(false);
 
-  const templateName = TEMPLATES.find(t => t.id === portfolioData.templateId)?.name || 'Custom';
 
-  const handleSyncClick = () => {
-    setIsGithubModalOpen(true);
-  };
+  const template     = TEMPLATES.find(t => t.id === portfolioData.templateId);
+  const templateName = template?.name || 'Custom';
 
-  const handleGithubSync = async (data: { name: string; description: string; visibility: 'public' | 'private' }) => {
-    setSyncing(true);
-    // Simulate API call and Auth check
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setSyncing(false);
-    setIsGithubModalOpen(false);
-    setShowToast('sync');
-    setTimeout(() => setShowToast(null), 3000);
+  const showToast = (type: ToastType, ms = 4000) => {
+    setToast(type);
+    setTimeout(() => setToast(null), ms);
   };
 
   const handleDeploy = () => {
     setDeploying(true);
     setTimeout(() => {
       setDeploying(false);
-      setLiveUrl(`https://${portfolioData.name.toLowerCase().replace(/\s/g, '-') || 'user'}.netlify.app`);
-      setShowToast('deploy');
-      setTimeout(() => setShowToast(null), 5000);
+      setLiveUrl(`https://${(portfolioData.name || 'user').toLowerCase().replace(/\s/g, '-')}.netlify.app`);
+      showToast('deploy', 6000);
     }, 2500);
   };
 
-  const handleDownloadZip = async () => {
+  const handlePublish = async () => {
+    setPublishing(true);
     try {
-      setIsDownloading(true);
+      const portfolioId = user?.id ? `${user.id}-${Date.now()}` : `guest-${Date.now()}`;
+      // Derive category from the portfolio purpose (most reliable source)
+      let category: PublishedCategory = 'fresher';
+      if (portfolioData.purpose === 'Business') category = 'business';
+      else if (portfolioData.purpose === 'Job Search') {
+        // Use template sub-category if available, else default to employee
+        category = (template?.category === 'fresher') ? 'fresher' : 'employee';
+      }
+      await publishPortfolio(
+        portfolioId, portfolioData, user?.id || 'guest',
+        user?.name || portfolioData.name || 'Anonymous', category, template?.tags || [],
+      );
+      showToast('publish');
+    } catch (err: any) {
+      console.error('Publish error:', err);
+      const msg = err?.code === 'permission-denied'
+        ? 'Permission denied — check your Firestore security rules.'
+        : err?.message ?? 'Unknown error';
+      alert(`Failed to publish: ${msg}`);
+    } finally { setPublishing(false); }
+  };
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
       const zip = new JSZip();
-      
-      // 1. Capture HTML from the preview container
-      const previewContainer = document.getElementById('preview-container');
-      if (!previewContainer) throw new Error("Preview container not found");
-      
-      let htmlContent = previewContainer.innerHTML;
-
-      // Clean up the HTML for standalone export
-      // Remove sticky preview hacks to ensure full window scrolling works in the exported file
-      htmlContent = htmlContent.replace(/sticky top-0 mb-\[-80px\]/g, 'fixed top-0 left-0 right-0');
-      
-      // Create the full HTML document
-      const fullHtml = `
-<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${portfolioData.name || 'Portfolio'} | Portfoli AI</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-      :root { --bg-depth: #050505; --accent: #ccff00; }
-      body { background-color: var(--bg-depth); color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
-      .font-display { font-family: 'Syne', sans-serif; }
-      .font-mono { font-family: 'JetBrains Mono', monospace; }
-      ::-webkit-scrollbar { width: 8px; }
-      ::-webkit-scrollbar-track { background: #0a0a0a; }
-      ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-      .glass-panel { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
-    </style>
-</head>
-<body>
-    ${htmlContent}
-    <script>
-      // Restoring scroll interaction logic for the Navbar
-      window.addEventListener('scroll', () => {
-        const nav = document.querySelector('nav');
-        if(!nav) return;
-        const navContent = nav.querySelector('div');
-        if (window.scrollY > 50) {
-          nav.classList.remove('py-8');
-          nav.classList.add('py-4');
-          if(navContent) {
-            navContent.classList.add('bg-black/60', 'backdrop-blur-xl', 'border', 'border-white/10', 'rounded-full', 'py-3', 'px-6');
-          }
-        } else {
-          nav.classList.add('py-8');
-          nav.classList.remove('py-4');
-          if(navContent) {
-            navContent.classList.remove('bg-black/60', 'backdrop-blur-xl', 'border', 'border-white/10', 'rounded-full', 'py-3', 'px-6');
-          }
-        }
+      // Build the full standalone HTML the same way IsolatedPreview does
+      let bodyHtml = '';
+      try {
+        bodyHtml = ReactDOMServer.renderToStaticMarkup(
+          React.createElement(PortfolioView, { data: portfolioData, category: template?.bestFor || 'Developer', isPreview: false })
+        );
+      } catch { bodyHtml = '<p>Portfolio</p>'; }
+      const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${portfolioData.name || 'Portfolio'}</title><script src="https://cdn.tailwindcss.com"></scr` + `ipt><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"></head><body>${bodyHtml}</body></html>`;
+      zip.file('index.html', fullHtml);
+      zip.file('portfolio-data.json', JSON.stringify(portfolioData, null, 2));
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      const a = Object.assign(document.createElement('a'), {
+        href: url,
+        download: `${(portfolioData.name || 'portfolio').toLowerCase().replace(/\s/g, '-')}-portfolio.zip`,
       });
-    </script>
-</body>
-</html>`;
-
-      // 2. Add files to Zip
-      zip.file("index.html", fullHtml);
-      zip.file("portfolio-data.json", JSON.stringify(portfolioData, null, 2));
-      zip.file("README.md", `# ${portfolioData.name} Portfolio\n\nGenerated by Portfoli AI.\n\n## How to Use\n1. Open \`index.html\` in any web browser to view your site.\n2. Upload these files to GitHub Pages, Netlify, or Vercel to host them for free.\n\n## Data\nThe \`portfolio-data.json\` file contains your raw profile data and can be used to restore your session in the Portfoli AI builder.`);
-
-      // 3. Generate and Download
-      const content = await zip.generateAsync({type: "blob"});
-      const url = window.URL.createObjectURL(content);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${portfolioData.name.toLowerCase().replace(/\s/g, '-') || 'portfolio'}-deploy.zip`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-
-      setShowToast('download');
-      setTimeout(() => setShowToast(null), 3000);
-    } catch (err) {
-      console.error("Failed to generate zip", err);
-    } finally {
-      setIsDownloading(false);
-    }
+      document.body.appendChild(a); a.click();
+      URL.revokeObjectURL(url); document.body.removeChild(a);
+      showToast('download');
+    } catch (err) { console.error(err); }
+    finally { setDownloading(false); }
   };
 
   return (
-    <>
-      <GithubSyncModal 
-        isOpen={isGithubModalOpen} 
-        onClose={() => setIsGithubModalOpen(false)}
-        onSync={handleGithubSync}
-        isSyncing={syncing}
-        isGithubConnected={isGithubConnected}
-        isAuthLoading={isAuthLoading}
-        onConnectGithub={loginWithGitHub}
+    <div className="page-wrapper flex flex-col" style={{ minHeight: '100vh', paddingBottom: 0 }}>
+
+      <GitHubPanel
+        isOpen={githubPanel}
+        onClose={() => setGithubPanel(false)}
+        githubToken={githubToken}
+        onConnectGitHub={loginWithGitHub}
+        portfolioData={portfolioData}
+        templateName={templateName}
       />
-      
-      {/* Top Action Bar (Non-sticky here, acts as toolbar for the preview frame) */}
-      <div className="bg-slate-900 border-b border-slate-800 py-3 px-6 flex items-center justify-between z-40">
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline text-xs font-bold text-slate-500 uppercase tracking-widest">Environment</span>
-          <div className="flex items-center gap-1.5 px-2 py-1 bg-green-500/10 border border-green-500/20 rounded text-green-400 text-[10px] font-bold">
-            <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-            READY ({templateName})
+
+      {/* ── ACTION BAR ── */}
+      <div
+        className="flex items-center justify-between gap-2 px-3 sm:px-5 h-14 flex-shrink-0 sticky top-[4.5rem] z-20"
+        style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border)' }}
+      >
+        {/* ── Left: status badge ── */}
+        <div className="flex items-center gap-2 min-w-0">
+          <div
+            className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-mono font-bold flex-shrink-0"
+            style={{ background: 'rgba(52,211,153,0.1)', border: '1px solid rgba(52,211,153,0.2)', color: 'var(--success)', whiteSpace: 'nowrap' }}
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse flex-shrink-0" />
+            <span className="hidden xs:inline">READY · </span>
+            <span className="truncate max-w-[80px] sm:max-w-[160px]">{templateName}</span>
           </div>
+          {liveUrl && (
+            <a href={liveUrl} target="_blank" rel="noopener noreferrer"
+              className="hidden lg:flex items-center gap-1 text-xs font-mono underline underline-offset-2 truncate"
+              style={{ color: 'var(--success)', maxWidth: 200 }}>
+              {liveUrl}
+            </a>
+          )}
         </div>
 
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={handleSyncClick}
-            disabled={syncing}
-            className="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition-all disabled:opacity-50"
-          >
-            {syncing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Github className="w-3 h-3" />}
-            Sync
+        {/* ── Right: actions (progressive disclosure) ── */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+
+          {/* GitHub — always visible */}
+          <button onClick={() => setGithubPanel(true)} className="btn-icon relative" title="Push to GitHub" aria-label="Push to GitHub">
+            <Github className="w-4 h-4" />
+            {githubToken && (
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-green-400"
+                style={{ border: '2px solid var(--bg-surface)' }} />
+            )}
           </button>
-          <button 
-            onClick={handleDownloadZip}
-            disabled={isDownloading}
-            className="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium transition-all disabled:opacity-50"
-          >
-            {isDownloading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-            Source (.zip)
+
+          {/* Download — sm and up */}
+          <button onClick={handleDownload} disabled={downloading}
+            className="hidden sm:inline-flex btn-secondary gap-1.5 py-2 px-3" style={{ fontSize: 12 }}>
+            {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+            .zip
           </button>
-          <button 
-            onClick={handleDeploy}
-            disabled={deploying}
-            className="flex items-center gap-2 px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition-all disabled:opacity-50"
-          >
-            {deploying ? <Loader2 className="w-3 h-3 animate-spin" /> : <Cloud className="w-3 h-3" />}
-            Deploy to Netlify
+
+          {/* Deploy — lg and up */}
+          <button onClick={handleDeploy} disabled={deploying}
+            className="hidden lg:inline-flex btn-secondary gap-1.5 py-2 px-3"
+            style={{ fontSize: 12, color: '#2563eb', borderColor: 'rgba(37,99,235,0.3)', background: 'rgba(37,99,235,0.08)' }}>
+            {deploying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Cloud className="w-3.5 h-3.5" />}
+            Deploy
+          </button>
+
+          {/* Publish — always visible */}
+          <button onClick={handlePublish} disabled={publishing} className="btn-primary gap-1.5 py-2 px-4" style={{ fontSize: 12 }}>
+            {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
+            Publish
           </button>
         </div>
-
-        {showToast && (
-          <div className="fixed bottom-6 right-6 bg-slate-800 border border-slate-700 p-4 rounded-xl shadow-2xl flex items-center gap-3 animate-in slide-in-from-right-10 z-[120]">
-            <CheckCircle className="w-6 h-6 text-green-500" />
-            <div>
-              <p className="font-bold text-slate-50">
-                {showToast === 'sync' ? 'GitHub Repos Synced' : showToast === 'deploy' ? 'Site Deployed Successfully' : 'Download Started'}
-              </p>
-              <p className="text-xs text-slate-400">
-                {showToast === 'sync' ? 'Your latest projects have been pulled.' : showToast === 'deploy' ? 'Your portfolio is live globally.' : 'Source code package prepared.'}
-              </p>
-              {showToast === 'deploy' && liveUrl && (
-                <a href={liveUrl} target="_blank" className="text-blue-400 text-[10px] hover:underline flex items-center gap-1 mt-1">
-                  <LinkIcon className="w-2.5 h-2.5" /> {liveUrl}
-                </a>
-              )}
-            </div>
-          </div>
-        )}
       </div>
-    </>
-  );
-};
 
-const PreviewPage: React.FC = () => {
-  const { portfolioData } = usePortfolio();
-
-  return (
-    <div className="h-screen bg-slate-950 flex flex-col pt-24 overflow-hidden">
-      <ActionHeader />
-      <div id="preview-container" className="flex-1 overflow-y-auto bg-black relative scroll-smooth shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
-        {/* Pass the template bestFor as category to control styling, and isPreview to manage internal layout */}
-        <PortfolioView 
-          data={portfolioData} 
-          category={TEMPLATES.find(t => t.id === portfolioData.templateId)?.bestFor || 'Developer'} 
-          isPreview={true}
+      {/* ── PORTFOLIO PREVIEW – completely isolated in its own iframe ── */}
+      <div className="flex-1" style={{ minHeight: 0 }}>
+        <IsolatedPreview
+          data={portfolioData}
+          category={template?.bestFor || 'Developer'}
         />
       </div>
+
+      {/* ── TOAST ── */}
+      {toast && (
+        <div className="fixed bottom-6 right-6 z-[120] flex items-center gap-3 p-4 rounded-2xl shadow-2xl animate-slide-up"
+          style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', minWidth: 260 }}>
+          <CheckCircle className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--success)' }} />
+          <div className="flex-1">
+            <p className="font-display font-bold text-sm" style={{ color: 'var(--text-primary)' }}>
+              {TOAST[toast]?.title}
+            </p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{TOAST[toast]?.sub}</p>
+            {toast === 'deploy' && liveUrl && (
+              <a href={liveUrl} target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-1 text-xs mt-1 underline underline-offset-2"
+                style={{ color: 'var(--accent)' }}>
+                <LinkIcon className="w-2.5 h-2.5" /> {liveUrl}
+              </a>
+            )}
+          </div>
+          <button onClick={() => setToast(null)} className="btn-icon w-7 h-7 flex-shrink-0">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

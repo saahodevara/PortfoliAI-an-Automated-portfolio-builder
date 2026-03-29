@@ -1,544 +1,665 @@
 export const TEMPLATE_REGISTRY = [
-    {
-        id: 'minimal-clean-1',
-        category: 'Employee',
-        variation: 'Minimal Clean',
-        hasPhoto: false,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
+  {
+    id: 'noir-luxury-1',
+    category: 'Employee',
+    variation: 'Noir Luxury',
+    hasPhoto: false,
+    files: [
+      {
+        path: 'index.html',
+        content: `<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <meta name="description" content="{{SEO_DESC}}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="application/ld+json">{{JSON_LD}}</script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SEO_TITLE}}</title><meta name="description" content="{{SEO_DESC}}">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{{JSON_LD}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#c9a84c;--bg:#080808;--text:#e8e0d0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;overflow-x:hidden}
+.cursor{width:12px;height:12px;border:1px solid var(--gold);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .2s,opacity .2s;top:0;left:0}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:32px 60px;display:flex;justify-content:space-between;align-items:center;mix-blend-mode:difference}
+.logo{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:.3em;font-weight:300;color:white}
+.nav-links{display:flex;gap:40px}
+.nav-links a{color:white;text-decoration:none;font-size:10px;letter-spacing:.25em;font-weight:300;text-transform:uppercase;transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+.hero{min-height:100vh;display:flex;align-items:flex-end;padding:0 60px 80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,#1a1200 0%,var(--bg) 70%)}
+.hero-line{position:absolute;top:0;right:120px;width:1px;height:100%;background:linear-gradient(to bottom,transparent,var(--gold),transparent);opacity:.4}
+.hero-content{position:relative;z-index:1;max-width:800px}
+.overline{font-size:10px;letter-spacing:.5em;color:var(--gold);text-transform:uppercase;margin-bottom:24px;font-weight:300}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(60px,10vw,130px);line-height:.9;font-weight:300;margin-bottom:32px}
+h1 em{font-style:italic;color:var(--gold)}
+.bio{max-width:500px;font-size:14px;line-height:1.8;color:#888;font-weight:300;margin-bottom:48px}
+.cta-row{display:flex;gap:32px;align-items:center}
+.btn-gold{padding:16px 40px;background:var(--gold);color:#000;font-size:10px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;font-weight:700;transition:all .3s}
+.btn-gold:hover{background:#fff}
+.scroll-hint{font-size:9px;letter-spacing:.4em;color:#444;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.scroll-hint::before{content:'';width:40px;height:1px;background:#444}
+section{padding:120px 60px}
+.section-label{font-size:9px;letter-spacing:.6em;color:var(--gold);text-transform:uppercase;margin-bottom:60px;display:flex;align-items:center;gap:20px}
+.section-label::after{content:'';flex:1;height:1px;background:linear-gradient(to right,#333,transparent)}
+.skills-grid{display:flex;flex-wrap:wrap;gap:12px}
+.skill-chip{padding:10px 24px;border:1px solid #222;font-size:11px;letter-spacing:.15em;color:#666;transition:all .4s;cursor:default}
+.skill-chip:hover{border-color:var(--gold);color:var(--gold)}
+.exp-list{display:grid;gap:2px}
+.exp-item{display:grid;grid-template-columns:200px 1fr;gap:40px;padding:40px 0;border-top:1px solid #111;transition:all .3s}
+.exp-item:hover{padding-left:20px}
+.exp-meta span{display:block;font-size:10px;letter-spacing:.2em;color:#444;margin-bottom:8px;text-transform:uppercase}
+.exp-meta strong{font-size:11px;color:var(--gold);letter-spacing:.1em}
+.exp-body h3{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;margin-bottom:8px}
+.exp-body p{font-size:13px;color:#555;line-height:1.7}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2px}
+.proj-card{position:relative;padding:60px 40px;background:#0d0d0d;border:1px solid #111;text-decoration:none;display:block;transition:all .5s;overflow:hidden}
+.proj-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--gold),transparent);opacity:0;transition:opacity .5s}
+.proj-card:hover::before{opacity:.05}
+.proj-card:hover{border-color:#333;transform:translateY(-4px)}
+.proj-num{font-family:'Cormorant Garamond',serif;font-size:80px;position:absolute;top:20px;right:30px;color:#111;font-weight:300;line-height:1;transition:color .5s}
+.proj-card:hover .proj-num{color:#1a1200}
+.proj-tags{font-size:9px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:20px}
+.proj-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;color:var(--text);margin-bottom:16px;line-height:1.1}
+.proj-desc{font-size:12px;color:#555;line-height:1.7}
+footer{padding:60px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #111}
+.footer-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;letter-spacing:.2em}
+.footer-links{display:flex;gap:32px}
+.footer-links a{color:#444;text-decoration:none;font-size:10px;letter-spacing:.2em;text-transform:uppercase;transition:color .3s}
+.footer-links a:hover{color:var(--gold)}
+@media(max-width:768px){nav,section,footer{padding-left:24px;padding-right:24px}.hero{padding:0 24px 60px}.exp-item{grid-template-columns:1fr;gap:16px}}
+</style>
 </head>
-<body class="bg-white text-slate-900 selection:bg-black selection:text-white">
-    <nav class="max-w-4xl mx-auto px-6 py-12 flex justify-between items-center">
-        <span class="font-bold tracking-tighter text-xl">{{NAME}}</span>
-        <div class="flex gap-8 text-xs font-bold uppercase tracking-widest text-slate-400">
-            <a href="#work" class="hover:text-black transition-colors">Work</a>
-            <a href="#about" class="hover:text-black transition-colors">About</a>
-            <a href="mailto:{{EMAIL}}" class="hover:text-black transition-colors">Contact</a>
-        </div>
-    </nav>
-
-    <main class="max-w-4xl mx-auto px-6">
-        <header class="py-24">
-            <h1 class="text-6xl md:text-8xl font-bold tracking-tighter leading-none mb-8">
-                {{TITLE}}
-            </h1>
-            <p class="text-2xl text-slate-500 font-light max-w-2xl leading-relaxed">
-                {{BIO}}
-            </p>
-        </header>
-
-        <section id="work" class="py-24 border-t border-slate-100">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-12">Selected Projects</h2>
-            <div class="space-y-32">
-                {{#PROJECTS}}
-                <article class="group cursor-pointer">
-                    <div class="aspect-video bg-slate-50 overflow-hidden mb-8">
-                        <img src="{{PROJ_IMG}}" alt="{{PROJ_NAME}}" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
-                    </div>
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <h3 class="text-3xl font-bold mb-2">{{PROJ_NAME}}</h3>
-                            <p class="text-slate-500 mb-4 max-w-xl">{{PROJ_DESC}}</p>
-                            <div class="flex gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                                {{PROJ_TAGS}}
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                {{/PROJECTS}}
-            </div>
-        </section>
-
-        <section id="about" class="py-24 border-t border-slate-100">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-12">Background</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div>
-                     {{#EXPERIENCES}}
-                     <div class="mb-12">
-                        <span class="text-[10px] font-bold text-slate-400 block mb-2">{{EXP_DURATION}}</span>
-                        <h3 class="text-xl font-bold mb-1">{{EXP_ROLE}}</h3>
-                        <p class="text-sm font-bold text-slate-900 mb-3">@ {{EXP_COMPANY}}</p>
-                        <p class="text-sm text-slate-500 leading-relaxed">{{EXP_DESC}}</p>
-                     </div>
-                     {{/EXPERIENCES}}
-                </div>
-                <div class="space-y-8">
-                    <div class="p-8 bg-slate-50 rounded-2xl">
-                        <h4 class="font-bold mb-4">Contact Protocol</h4>
-                        <div class="space-y-4 text-sm">
-                            <a href="mailto:{{EMAIL}}" class="block hover:underline">{{EMAIL}}</a>
-                            <a href="{{LINKEDIN}}" class="block hover:underline">LinkedIn</a>
-                            <a href="{{GITHUB}}" class="block hover:underline">GitHub</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="py-24 border-t border-slate-100 text-center text-xs font-bold uppercase tracking-widest text-slate-400">
-        &copy; {{NAME}} — Built with Portfoli AI
-    </footer>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'bento-dark-1',
-        category: 'Business',
-        variation: 'Bento Projects Grid',
-        hasPhoto: true,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <meta name="description" content="{{SEO_DESC}}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="application/ld+json">{{JSON_LD}}</script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #080808; color: white; }
-    </style>
-</head>
-<body class="selection:bg-white selection:text-black">
-    <div class="fixed inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.05)_0%,transparent_100%)] pointer-events-none"></div>
-    
-    <nav class="sticky top-0 z-50 bg-black/50 backdrop-blur-xl border-b border-white/5 py-4">
-        <div class="max-w-6xl mx-auto px-6 flex justify-between items-center">
-            <span class="font-black text-2xl tracking-tighter uppercase italic">{{NAME}}</span>
-            <button class="px-6 py-2 bg-white text-black rounded-full font-bold text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
-                Let's Talk
-            </button>
-        </div>
-    </nav>
-
-    <main class="max-w-6xl mx-auto px-6 pt-24">
-        <section class="mb-32">
-            <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-white/40 uppercase tracking-widest mb-8">
-                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> {{TITLE}}
-            </div>
-            <h1 class="text-6xl md:text-9xl font-extrabold tracking-tighter uppercase leading-[0.9] mb-12">
-                We Build <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-white/40 to-white/10">Value.</span>
-            </h1>
-            <p class="text-xl md:text-2xl text-white/60 max-w-2xl font-medium leading-relaxed mb-12">
-                {{BIO}}
-            </p>
-        </section>
-
-        <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-32">
-            {{#PROJECTS}}
-            <div class="group relative aspect-square bg-[#111] border border-white/5 rounded-[2.5rem] overflow-hidden hover:border-white/20 transition-all duration-500">
-                <img src="{{PROJ_IMG}}" alt="{{PROJ_NAME}}" class="w-full h-full object-cover opacity-40 group-hover:scale-110 transition-transform duration-700">
-                <div class="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-black via-transparent to-transparent">
-                    <h3 class="text-2xl font-bold mb-2">{{PROJ_NAME}}</h3>
-                    <p class="text-white/40 text-xs font-bold uppercase tracking-widest">{{PROJ_TAGS}}</p>
-                </div>
-            </div>
-            {{/PROJECTS}}
-        </section>
-
-        <section class="bg-white text-black p-12 md:p-24 rounded-[4rem] mb-32">
-             <h2 class="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-12 italic leading-none">
-                Our <br/>Strategy.
-             </h2>
-             <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                 {{#EXPERIENCES}}
-                 <div class="border-t border-black/10 pt-8">
-                    <h3 class="text-2xl font-bold mb-4 uppercase">{{EXP_ROLE}}</h3>
-                    <p class="text-black/60 font-medium">{{EXP_DESC}}</p>
-                 </div>
-                 {{/EXPERIENCES}}
-             </div>
-        </section>
-    </main>
-
-    <footer class="py-24 border-t border-white/5 text-center text-[10px] font-bold uppercase tracking-[0.5em] text-white/20">
-        {{NAME}} &mdash; ALL RIGHTS RESERVED
-    </footer>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'editorial-light-1',
-        category: 'Employee',
-        variation: 'Editorial',
-        hasPhoto: true,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <meta name="description" content="{{SEO_DESC}}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="application/ld+json">{{JSON_LD}}</script>
-    <style>@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600&display=swap');
-    body { font-family: 'Inter', sans-serif; }
-    h1, h2, h3 { font-family: 'Playfair Display', serif; }</style>
-</head>
-<body class="bg-[#fdfcf9] text-[#1a1a1a]">
-    <div class="max-w-screen-xl mx-auto px-8 py-20">
-        <header class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-end mb-40">
-            <h1 class="text-8xl md:text-[10rem] leading-[0.8] tracking-tighter">The <br/>{{NAME}} <br/>Archive.</h1>
-            <div class="space-y-8">
-                <p class="text-2xl italic opacity-60 font-serif">{{TITLE}}</p>
-                <p class="text-xl leading-relaxed">{{BIO}}</p>
-            </div>
-        </header>
-        <section class="columns-1 md:columns-2 gap-20 space-y-20">
-            {{#PROJECTS}}
-            <div class="break-inside-avoid">
-                <img src="{{PROJ_IMG}}" class="w-full mb-8" alt="{{PROJ_NAME}}">
-                <h3 class="text-4xl mb-4">{{PROJ_NAME}}</h3>
-                <p class="opacity-60 text-sm leading-relaxed mb-6">{{PROJ_DESC}}</p>
-                <div class="text-[10px] uppercase font-bold tracking-widest">{{PROJ_TAGS}}</div>
-            </div>
-            {{/PROJECTS}}
-        </section>
+<body>
+<div class="cursor" id="cursor"></div>
+<nav>
+  <span class="logo">{{NAME}}</span>
+  <div class="nav-links"><a href="#skills">Skills</a><a href="#experience">Work</a><a href="#projects">Projects</a><a href="mailto:{{EMAIL}}">Contact</a></div>
+</nav>
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <div class="hero-content">
+    <p class="overline">Portfolio — {{TITLE}}</p>
+    <h1>{{NAME}}<br><em>crafts</em><br>excellence.</h1>
+    <p class="bio">{{BIO}}</p>
+    <div class="cta-row">
+      <a href="mailto:{{EMAIL}}" class="btn-gold">Begin Conversation</a>
+      <span class="scroll-hint">Scroll to explore</span>
     </div>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'brutalist-1',
-        category: 'Employee',
-        variation: 'Neo-Brutalism',
-        hasPhoto: false,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
+  </div>
+</section>
+<section id="skills">
+  <div class="section-label">Skills &amp; Expertise</div>
+  <div class="skills-grid">{{#SKILLS}}<span class="skill-chip">{{SKILL}}</span>{{/SKILLS}}</div>
+</section>
+<section id="experience" style="padding-top:0">
+  <div class="section-label">Career History</div>
+  <div class="exp-list">
+    {{#EXPERIENCES}}<div class="exp-item">
+      <div class="exp-meta"><span>{{EXP_DURATION}}</span><strong>{{EXP_COMPANY}}</strong></div>
+      <div class="exp-body"><h3>{{EXP_ROLE}}</h3><p>{{EXP_DESC}}</p></div>
+    </div>{{/EXPERIENCES}}
+  </div>
+</section>
+<section id="projects" style="padding-top:0">
+  <div class="section-label">Selected Projects</div>
+  <div class="projects-grid">
+    {{#PROJECTS}}<a class="proj-card" href="#">
+      <div class="proj-tags">{{PROJ_TAGS}}</div>
+      <div class="proj-title">{{PROJ_NAME}}</div>
+      <p class="proj-desc">{{PROJ_DESC}}</p>
+    </a>{{/PROJECTS}}
+  </div>
+</section>
+<footer>
+  <span class="footer-name">{{NAME}}</span>
+  <div class="footer-links">
+    <a href="mailto:{{EMAIL}}">Email</a>
+    <a href="{{LINKEDIN}}" target="_blank">LinkedIn</a>
+    <a href="{{GITHUB}}" target="_blank">GitHub</a>
+  </div>
+</footer>
+<script>
+const cursor=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{cursor.style.transform=\`translate(\${e.clientX-6}px,\${e.clientY-6}px)\`});
+document.addEventListener('mousedown',()=>cursor.style.transform+=' scale(2)');
+document.addEventListener('mouseup',()=>cursor.style.transform=cursor.style.transform.replace(' scale(2)',''));
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.style.opacity='1'}),{threshold:.1});
+document.querySelectorAll('.exp-item,.proj-card,.skill-chip').forEach(el=>{el.style.opacity='0';el.style.transition='opacity .8s';obs.observe(el)});
+</script>
+</body></html>`
+      }
+    ]
+  },
+  {
+    id: 'vibrant-kinetic-1',
+    category: 'Business',
+    variation: 'Vibrant Kinetic',
+    hasPhoto: true,
+    files: [
+      {
+        path: 'index.html',
+        content: `<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <meta name="description" content="{{SEO_DESC}}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="application/ld+json">{{JSON_LD}}</script>
-    <style>body { background: #ff5c00; font-family: 'Courier New', monospace; }</style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SEO_TITLE}}</title><meta name="description" content="{{SEO_DESC}}">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<script type="application/ld+json">{{JSON_LD}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f0ebe3;color:#111;font-family:'Inter',sans-serif;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:24px 48px;display:flex;justify-content:space-between;align-items:center;background:#f0ebe3}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.nav-links{display:flex;gap:32px}
+.nav-links a{text-decoration:none;color:#111;font-size:13px;font-weight:300;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:#ff4d00;transition:width .3s}
+.nav-links a:hover::after{width:100%}
+.hero{min-height:100vh;padding:140px 48px 60px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-left h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(56px,7vw,96px);line-height:.93;letter-spacing:-.04em;margin-bottom:32px}
+.accent{color:#ff4d00;font-style:italic}
+.hero-left p{font-size:15px;line-height:1.75;color:#555;max-width:420px;margin-bottom:40px}
+.btn-primary{display:inline-block;padding:16px 36px;background:#111;color:#f0ebe3;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:all .3s;border-radius:2px}
+.btn-primary:hover{background:#ff4d00;color:#fff}
+.hero-right{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:500px}
+.hero-card{border-radius:16px;overflow:hidden;position:relative}
+.hero-card:first-child{grid-row:span 2;background:linear-gradient(145deg,#ff4d00,#ff8c00)}
+.hero-card:nth-child(2){background:linear-gradient(145deg,#111,#333)}
+.hero-card:nth-child(3){background:linear-gradient(145deg,#4d00ff,#8c00ff)}
+.hero-card-label{position:absolute;bottom:20px;left:20px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.8)}
+.marquee{overflow:hidden;border-top:1px solid #ddd;border-bottom:1px solid #ddd;padding:16px 0;margin:0}
+.marquee-inner{display:flex;gap:60px;animation:marquee 20s linear infinite;white-space:nowrap}
+.marquee-inner span{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#bbb}
+.marquee-inner .dot{color:#ff4d00}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.stats-section{padding:80px 48px; background:#fff; color:#111; display:flex; justify-content:center; gap:80px; flex-wrap:wrap; text-align:center;}
+.stat-box h3{font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(40px,5vw,64px); color:#ff4d00; margin-bottom:8px; line-height:1}
+.stat-box p{font-size:12px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#888}
+.stat-box.review h3{font-size:clamp(24px,3vw,32px); max-width:500px; color:#111}
+.work-section{padding:100px 48px}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px}
+.section-header h2{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(36px,4vw,56px);letter-spacing:-.03em;line-height:1}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.proj-item{border-radius:12px;overflow:hidden;position:relative;aspect-ratio:3/4;background:#e5e0d8;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;cursor:pointer;transition:transform .4s}
+.proj-item:first-child{grid-column:span 2;aspect-ratio:16/9}
+.proj-item:hover{transform:scale(.98)}
+.proj-item-bg{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,transparent 60%);transition:opacity .4s}
+.proj-item-content{position:relative;z-index:1}
+.proj-item-tags{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#ff4d00;margin-bottom:8px}
+.proj-item-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff}
+.exp-section{padding:0 48px 100px}
+.exp-section h2{font-family:'Syne',sans-serif;font-size:clamp(36px,4vw,56px);font-weight:800;letter-spacing:-.03em;margin-bottom:60px}
+.exp-strip{display:grid;gap:0}
+.exp-row{display:flex;align-items:center;justify-content:space-between;padding:28px 0;border-top:1px solid #ddd;transition:all .3s}
+.exp-row:hover{padding-left:16px;background:#ece7df;border-radius:8px;border-color:transparent}
+.exp-row-left h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.exp-row-left p{font-size:12px;color:#888;margin-top:4px}
+.exp-row-right{text-align:right}
+.exp-row-right span{display:block;font-size:12px;color:#ff4d00;font-weight:600}
+.exp-row-right p{font-size:12px;color:#999;margin-top:4px}
+footer{background:#111;color:#f0ebe3;padding:60px 48px;display:flex;justify-content:space-between;align-items:center;border-radius:24px 24px 0 0}
+.footer-big{font-family:'Syne',sans-serif;font-size:clamp(40px,6vw,80px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.footer-big em{color:#ff4d00;font-style:italic}
+.footer-links{display:flex;flex-direction:column;gap:12px;text-align:right}
+.footer-links a{color:#555;text-decoration:none;font-size:13px;transition:color .3s}
+.footer-links a:hover{color:#ff4d00}
+@media(max-width:768px){.hero{grid-template-columns:1fr}.hero-right{display:none}.proj-grid{grid-template-columns:1fr}.proj-item:first-child{grid-column:span 1;aspect-ratio:3/4}nav,section,.work-section,.exp-section{padding-left:24px;padding-right:24px}}
+</style>
 </head>
-<body class="p-4 md:p-10">
-    <div class="border-[4px] border-black bg-white p-8 md:p-16 shadow-[12px_12px_0_0_#000]">
-        <header class="border-b-[4px] border-black pb-12 mb-12">
-            <h1 class="text-6xl md:text-9xl font-black uppercase tracking-tighter">{{NAME}}</h1>
-            <p class="text-2xl font-bold mt-4 uppercase bg-black text-white inline-block px-4">{{TITLE}}</p>
-        </header>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <section>
-                <h2 class="text-3xl font-black uppercase mb-8 border-b-[2px] border-black">History.txt</h2>
-                {{#EXPERIENCES}}
-                <div class="mb-8 p-4 border-[2px] border-black">
-                    <p class="font-bold underline">{{EXP_ROLE}} @ {{EXP_COMPANY}}</p>
-                    <p class="text-sm mt-2">{{EXP_DESC}}</p>
-                </div>
-                {{/EXPERIENCES}}
-            </section>
-            <section>
-                <h2 class="text-3xl font-black uppercase mb-8 border-b-[2px] border-black">Projects.zip</h2>
-                {{#PROJECTS}}
-                <div class="mb-4 font-bold">
-                    <p>> {{PROJ_NAME}}</p>
-                    <p class="text-xs opacity-60 ml-4">{{PROJ_TAGS}}</p>
-                </div>
-                {{/PROJECTS}}
-            </section>
-        </div>
+<body>
+<nav>
+  <span class="logo">{{NAME}}</span>
+  <div class="nav-links"><a href="#work">Work</a><a href="#experience">Experience</a><a href="mailto:{{EMAIL}}">Hire Me</a></div>
+</nav>
+<div class="hero">
+  <div class="hero-left">
+    <h1>We Build<br><span class="accent">Digital</span><br>Impact.</h1>
+    <p>{{BIO}}</p>
+    <a href="mailto:{{EMAIL}}" class="btn-primary">Start a Project →</a>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card"><div class="hero-card-label">Design</div></div>
+    <div class="hero-card"><div class="hero-card-label">Strategy</div></div>
+    <div class="hero-card"><div class="hero-card-label">Growth</div></div>
+  </div>
+</div>
+<div class="marquee">
+  <div class="marquee-inner">
+    <span>Creative Direction</span><span class="dot">✦</span><span>Brand Strategy</span><span class="dot">✦</span><span>Digital Experiences</span><span class="dot">✦</span><span>Product Design</span><span class="dot">✦</span><span>Creative Direction</span><span class="dot">✦</span><span>Brand Strategy</span><span class="dot">✦</span><span>Digital Experiences</span><span class="dot">✦</span><span>Product Design</span><span class="dot">✦</span>
+  </div>
+</div>
+<div class="stats-section">
+  <div class="stat-box">
+    <h3>{{CUSTOMERS_COUNT}}</h3>
+    <p>Happy Clients</p>
+  </div>
+  <div class="stat-box review">
+    <h3>"{{REVIEWS}}"</h3>
+    <p>Client Highlight</p>
+  </div>
+</div>
+<div class="work-section" id="work">
+  <div class="section-header">
+    <h2>Selected<br>Work.</h2>
+    <p style="color:#888;font-size:13px">{{TITLE}}</p>
+  </div>
+  <div class="proj-grid">
+    {{#PROJECTS}}
+    <div class="proj-item" style="background:linear-gradient(145deg,#1a1a1a,#333)">
+      <div class="proj-item-bg"></div>
+      <div class="proj-item-content">
+        <div class="proj-item-tags">{{PROJ_TAGS}}</div>
+        <div class="proj-item-title">{{PROJ_NAME}}</div>
+      </div>
     </div>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'glass-business-1',
-        category: 'Business',
-        variation: 'Glassmorphism',
-        hasPhoto: true,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <meta name="description" content="{{SEO_DESC}}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="application/ld+json">{{JSON_LD}}</script>
-    <style>body { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; min-height: 100vh; overflow-x: hidden; }</style>
-</head>
-<body class="p-4 md:p-12 selection:bg-cyan-500">
-    <div class="max-w-6xl mx-auto bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[2.5rem] p-8 md:p-20 shadow-2xl relative">
-        <div class="absolute -top-20 -left-20 w-80 h-80 bg-cyan-500/20 blur-[100px] rounded-full"></div>
-        <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-purple-500/20 blur-[100px] rounded-full"></div>
-        
-        <header class="mb-24 relative">
-            <h1 class="text-5xl md:text-8xl font-black mb-6 tracking-tighter">{{NAME}}</h1>
-            <p class="text-xl md:text-2xl text-cyan-400 font-bold uppercase tracking-widest">{{TITLE}}</p>
-        </header>
-
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-24">
-            {{#PROJECTS}}
-            <div class="group bg-white/5 border border-white/10 p-10 rounded-3xl hover:bg-white/10 transition-all duration-500">
-                <h3 class="text-3xl font-bold mb-3">{{PROJ_NAME}}</h3>
-                <p class="text-white/50 leading-relaxed mb-6">{{PROJ_DESC}}</p>
-                <div class="flex flex-wrap gap-2">
-                    <span class="text-[10px] px-3 py-1 bg-white/10 rounded-full font-bold uppercase">{{PROJ_TAGS}}</span>
-                </div>
-            </div>
-            {{/PROJECTS}}
-        </section>
-
-        <footer class="text-center pt-20 border-t border-white/10 text-[10px] font-bold uppercase tracking-[0.4em] text-white/20">
-            &copy; 2026 // {{NAME}} // ESTABLISHED VIA PORTFOLI AI
-        </footer>
+    {{/PROJECTS}}
+  </div>
+</div>
+<div class="exp-section" id="experience">
+  <h2>Experience<br>&amp; History.</h2>
+  <div class="exp-strip">
+    {{#EXPERIENCES}}
+    <div class="exp-row">
+      <div class="exp-row-left"><h3>{{EXP_ROLE}}</h3><p>{{EXP_COMPANY}}</p></div>
+      <div class="exp-row-right"><span>{{EXP_DURATION}}</span><p>{{EXP_DESC}}</p></div>
     </div>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'terminal-1',
-        category: 'Employee',
-        variation: 'Animation Heavy',
-        hasPhoto: false,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
+    {{/EXPERIENCES}}
+  </div>
+</div>
+<footer>
+  <div class="footer-big">Let's<br><em>Talk.</em></div>
+  <div class="footer-links">
+    <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+    <a href="{{LINKEDIN}}" target="_blank">LinkedIn</a>
+    <a href="{{GITHUB}}" target="_blank">GitHub</a>
+  </div>
+</footer>
+</body></html>`
+      }
+    ]
+  },
+  {
+    id: 'glass-cosmos-1',
+    category: 'Employee',
+    variation: 'Glass Cosmos',
+    hasPhoto: false,
+    files: [
+      {
+        path: 'index.html',
+        content: `<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <meta name="description" content="{{SEO_DESC}}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="application/ld+json">{{JSON_LD}}</script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap');
-        body { background: #000; color: #0f0; font-family: 'Fira Code', monospace; }
-        .cursor { display: inline-block; width: 10px; height: 1.2em; background: #0f0; animation: blink 1s infinite; vertical-align: middle; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-        .line { border-left: 2px solid #0f02; padding-left: 20px; margin-left: 10px; }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SEO_TITLE}}</title><meta name="description" content="{{SEO_DESC}}">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{{JSON_LD}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:#03001c;color:#e0d7ff;font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;animation:float 8s ease-in-out infinite}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(120,0,255,.25),transparent 70%);top:-100px;right:-100px}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(0,180,255,.2),transparent 70%);bottom:-100px;left:-100px;animation-delay:-4s}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(255,0,200,.15),transparent 70%);top:40%;left:30%;animation-delay:-2s}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+nav{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(255,255,255,.05);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:50px;padding:12px 32px;display:flex;gap:40px;align-items:center}
+nav a{color:rgba(255,255,255,.5);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase;transition:color .3s}
+nav a:hover{color:#b57bff}
+.dot-sep{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.15)}
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 24px 60px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;background:rgba(181,123,255,.1);border:1px solid rgba(181,123,255,.3);border-radius:50px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#b57bff;margin-bottom:40px}
+.hero-badge::before{content:'';width:6px;height:6px;background:#b57bff;border-radius:50%}
+h1{font-size:clamp(48px,9vw,110px);font-weight:700;line-height:.95;letter-spacing:-.04em;margin-bottom:32px}
+h1 .grad{background:linear-gradient(135deg,#b57bff,#00b4ff,#ff00c8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:rgba(255,255,255,.4);max-width:500px;line-height:1.7;margin-bottom:48px;font-weight:300}
+.cta-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.btn-glass{padding:14px 32px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;text-decoration:none;font-size:13px;letter-spacing:.05em;backdrop-filter:blur(8px);transition:all .3s}
+.btn-glass:hover{background:rgba(181,123,255,.15);border-color:rgba(181,123,255,.4)}
+.btn-solid{padding:14px 32px;background:linear-gradient(135deg,#7b00ff,#b57bff);border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.05em;transition:all .3s;border:1px solid transparent}
+.btn-solid:hover{opacity:.85;transform:translateY(-2px)}
+.stats-bar{position:relative;z-index:1;display:flex;justify-content:center;gap:60px;padding:40px 24px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'Space Mono',monospace;font-size:36px;font-weight:700;background:linear-gradient(135deg,#b57bff,#00b4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:11px;color:rgba(255,255,255,.3);letter-spacing:.2em;text-transform:uppercase;margin-top:4px}
+.skills-section{position:relative;z-index:1;padding:80px 48px}
+.skills-section h2{font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-.03em;margin-bottom:40px;text-align:center}
+.skills-wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:800px;margin:0 auto}
+.skill-tag{padding:10px 24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:50px;font-size:13px;color:rgba(255,255,255,.6);transition:all .4s}
+.skill-tag:hover{background:rgba(181,123,255,.12);border-color:rgba(181,123,255,.3);color:#b57bff;transform:translateY(-2px)}
+.cards-section{position:relative;z-index:1;padding:0 48px 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;max-width:1200px;margin:0 auto}
+.glass-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:40px;backdrop-filter:blur(8px);transition:all .5s;position:relative;overflow:hidden}
+.glass-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(181,123,255,.08),transparent 60%);opacity:0;transition:opacity .5s}
+.glass-card:hover::before{opacity:1}
+.glass-card:hover{border-color:rgba(181,123,255,.2);transform:translateY(-4px)}
+.card-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(181,123,255,.3),rgba(0,180,255,.3));margin-bottom:24px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.card-title{font-size:20px;font-weight:600;margin-bottom:12px;letter-spacing:-.02em}
+.card-body{font-size:13px;color:rgba(255,255,255,.4);line-height:1.7}
+.card-meta{font-size:11px;color:rgba(181,123,255,.6);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.exp-section{position:relative;z-index:1;padding:0 48px 80px;max-width:1200px;margin:0 auto}
+.exp-item-g{display:flex;gap:32px;padding:32px 0;border-top:1px solid rgba(255,255,255,.05)}
+.exp-time{width:140px;flex-shrink:0;font-family:'Space Mono',monospace;font-size:11px;color:rgba(181,123,255,.6);padding-top:4px}
+.exp-body-g h3{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.exp-body-g .company{font-size:12px;color:rgba(255,255,255,.3);margin-bottom:12px;letter-spacing:.1em;text-transform:uppercase}
+.exp-body-g p{font-size:13px;color:rgba(255,255,255,.4);line-height:1.7}
+footer{position:relative;z-index:1;text-align:center;padding:60px 24px;border-top:1px solid rgba(255,255,255,.05)}
+.footer-cta{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.04em;margin-bottom:24px}
+.footer-cta span{background:linear-gradient(135deg,#b57bff,#00b4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-links{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.footer-links a{color:rgba(255,255,255,.3);text-decoration:none;font-size:12px;letter-spacing:.15em;text-transform:uppercase;transition:color .3s}
+.footer-links a:hover{color:#b57bff}
+</style>
 </head>
-<body class="p-6 md:p-20 selection:bg-[#0f0] selection:text-black">
-    <header class="mb-20">
-        <p class="text-xs opacity-40 mb-2">bash --version 5.1.16</p>
-        <h1 class="text-3xl md:text-5xl font-bold mb-4">root@{{NAME.toLowerCase().replace(/\s+/g, '-')}}:~# whoami</h1>
-        <p class="text-xl md:text-2xl text-white">{{TITLE}} <span class="cursor"></span></p>
-    </header>
-
-    <main class="space-y-12">
-        <section>
-            <h2 class="text-lg font-bold mb-4 opacity-40">[01] --PROFILE</h2>
-            <div class="line">
-                <p class="text-white leading-relaxed max-w-2xl">{{BIO}}</p>
-            </div>
-        </section>
-
-        <section>
-            <h2 class="text-lg font-bold mb-4 opacity-40">[02] --EXP</h2>
-            <div class="line space-y-8">
-                {{#EXPERIENCES}}
-                <div>
-                    <p class="text-white font-bold">>> {{EXP_ROLE}} @ {{EXP_COMPANY}}</p>
-                    <p class="text-xs opacity-60">[{{EXP_DURATION}}]</p>
-                    <p class="mt-2 text-sm opacity-80">{{EXP_DESC}}</p>
-                </div>
-                {{/EXPERIENCES}}
-            </div>
-        </section>
-
-        <section>
-            <h2 class="text-lg font-bold mb-4 opacity-40">[03] --PROJECTS</h2>
-            <div class="line grid grid-cols-1 md:grid-cols-2 gap-8">
-                {{#PROJECTS}}
-                <div class="border border-[#0f0] p-4 hover:bg-[#0f0] hover:text-black transition-colors group">
-                    <p class="font-bold">./{{PROJ_NAME.toLowerCase().replace(/\s+/g, '_')}}</p>
-                    <p class="text-xs mt-2 opacity-60 group-hover:text-black">{{PROJ_DESC}}</p>
-                    <p class="text-[10px] mt-4 font-bold">{{PROJ_TAGS}}</p>
-                </div>
-                {{/PROJECTS}}
-            </div>
-        </section>
-    </main>
-
-    <footer class="mt-32 opacity-20 text-[10px]">
-        PORTFOLI_AI_EXPORT_v1.0.0_STABLE
-    </footer>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'personal-voice-1',
-        category: 'Personal Brand',
-        variation: 'Minimalist',
-        hasPhoto: true,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>body { background: #fff1f2; font-family: sans-serif; }</style>
-</head>
-<body class="p-8 md:p-32">
-    <div class="max-w-3xl mx-auto">
-        <nav class="mb-24 flex items-center justify-between">
-            <span class="font-serif italic text-2xl uppercase tracking-tighter">{{NAME}}</span>
-            <span class="text-xs font-bold opacity-30 italic">Vol. 01</span>
-        </nav>
-        <h1 class="text-5xl md:text-7xl font-light mb-12 leading-tight">"{{BIO}}"</h1>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-20">
-            {{#EXPERIENCES}}
-            <div class="border-t border-black/5 pt-8">
-                <p class="font-medium text-lg mb-2">{{EXP_ROLE}}</p>
-                <p class="text-sm opacity-60">{{EXP_DESC}}</p>
-            </div>
-            {{/EXPERIENCES}}
-        </div>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<nav>
+  <a href="#skills">Skills</a><div class="dot-sep"></div>
+  <a href="#work">Work</a><div class="dot-sep"></div>
+  <a href="#experience">Experience</a><div class="dot-sep"></div>
+  <a href="mailto:{{EMAIL}}">Contact</a>
+</nav>
+<div class="hero">
+  <div class="hero-badge">{{TITLE}}</div>
+  <h1>{{NAME}}<br>builds <span class="grad">the future</span></h1>
+  <p class="hero-sub">{{BIO}}</p>
+  <div class="cta-row">
+    <a href="mailto:{{EMAIL}}" class="btn-solid">Get in Touch</a>
+    <a href="#work" class="btn-glass">View Projects</a>
+  </div>
+</div>
+<div id="skills" class="skills-section">
+  <h2>Tools &amp; Technologies</h2>
+  <div class="skills-wrap">{{#SKILLS}}<div class="skill-tag">{{SKILL}}</div>{{/SKILLS}}</div>
+</div>
+<div id="work" class="cards-section">
+  {{#PROJECTS}}
+  <div class="glass-card">
+    <div class="card-meta">{{PROJ_TAGS}}</div>
+    <div class="card-title">{{PROJ_NAME}}</div>
+    <div class="card-body">{{PROJ_DESC}}</div>
+  </div>
+  {{/PROJECTS}}
+</div>
+<div id="experience" class="exp-section">
+  {{#EXPERIENCES}}
+  <div class="exp-item-g">
+    <div class="exp-time">{{EXP_DURATION}}</div>
+    <div class="exp-body-g">
+      <h3>{{EXP_ROLE}}</h3>
+      <div class="company">{{EXP_COMPANY}}</div>
+      <p>{{EXP_DESC}}</p>
     </div>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'agency-cards-1',
-        category: 'Freelance',
-        variation: 'Cards',
-        hasPhoto: true,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
+  </div>
+  {{/EXPERIENCES}}
+</div>
+<footer>
+  <div class="footer-cta">Ready to<br><span>collaborate?</span></div>
+  <a href="mailto:{{EMAIL}}" class="btn-solid">{{EMAIL}}</a>
+  <div class="footer-links">
+    <a href="{{LINKEDIN}}" target="_blank">LinkedIn</a>
+    <a href="{{GITHUB}}" target="_blank">GitHub</a>
+    <a href="{{TWITTER}}" target="_blank">Twitter</a>
+  </div>
+</footer>
+</body></html>`
+      }
+    ]
+  },
+  {
+    id: 'bento-fresh-1',
+    category: 'Fresher',
+    variation: 'Bento Grid',
+    hasPhoto: false,
+    files: [
+      {
+        path: 'index.html',
+        content: `<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SEO_TITLE}}</title><meta name="description" content="{{SEO_DESC}}">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">{{JSON_LD}}<\/script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d0d12;--surface:#16161e;--border:#1e1e28;--text:#ede9f8;--muted:#6b6886;--accent:#a78bfa;--accent2:#e879f9}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{position:fixed;top:0;inset-x:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;background:rgba(13,13,18,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'DM Mono',monospace;font-size:14px;color:var(--accent);letter-spacing:.08em}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.bento{display:grid;min-height:100vh;padding:96px 40px 60px;grid-template-columns:1fr 1fr 1fr;gap:12px;max-width:1200px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;transition:border-color .35s,transform .35s;position:relative;overflow:hidden}
+.card:hover{border-color:rgba(167,139,250,.2);transform:translateY(-3px)}
+.card-hero{grid-column:1/3;display:flex;flex-direction:column;justify-content:flex-end;min-height:360px;background:linear-gradient(135deg,#1a0a2e,#0a1020)}
+.card-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(167,139,250,.15),transparent 60%)}
+.card-hero .tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-hero .tag::before{content:'';width:24px;height:1px;background:var(--accent)}
+.card-hero h1{font-size:clamp(40px,5vw,64px);font-weight:700;line-height:1;letter-spacing:-.03em;margin-bottom:20px}
+.card-hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.card-hero p{font-size:14px;color:var(--muted);line-height:1.7;max-width:480px}
+.card-status{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;background:linear-gradient(145deg,#1a0030,#000d1a)}
+.status-dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 20px var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.9)}}
+.card-status p{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.card-status strong{font-size:16px;font-weight:500;color:var(--text)}
+.card-skills{grid-column:1/2}
+.card-skills h2{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.skills-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.s-chip{padding:7px 16px;border:1px solid var(--border);border-radius:50px;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);transition:all .25s}
+.s-chip:hover{border-color:var(--accent);color:var(--accent)}
+.card-contact{grid-column:2/4;display:flex;flex-direction:column;justify-content:center;gap:20px;background:linear-gradient(135deg,rgba(167,139,250,.08),rgba(232,121,249,.05))}
+.contact-big{font-size:clamp(28px,4vw,48px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.contact-big span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.contact-links{display:flex;flex-wrap:wrap;gap:12px}
+.contact-link{padding:12px 24px;border:1px solid var(--border);border-radius:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:all .25s}
+.contact-link:hover{border-color:var(--accent);color:var(--accent);background:rgba(167,139,250,.08)}
+.projects{padding:20px 40px 60px;max-width:1200px;margin:0 auto}
+.projects h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:24px;display:flex;align-items:center;gap:16px}
+.projects h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.proj-list{display:grid;gap:3px}
+.proj-row{display:grid;grid-template-columns:1fr 160px 200px;align-items:center;gap:20px;padding:24px 20px;border-radius:12px;transition:all .25s}
+.proj-row:hover{background:var(--surface)}
+.proj-name{font-size:18px;font-weight:500;letter-spacing:-.01em}
+.proj-tags-mini{display:flex;flex-wrap:wrap;gap:6px}
+.proj-tag{font-family:'DM Mono',monospace;font-size:9px;padding:4px 10px;border-radius:4px;background:rgba(167,139,250,.1);color:var(--accent)}
+.proj-desc-short{font-size:13px;color:var(--muted);text-align:right}
+.experience{padding:0 40px 80px;max-width:1200px;margin:0 auto}
+.experience h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:24px;display:flex;align-items:center;gap:16px}
+.experience h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.exp-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;transition:all .3s}
+.exp-card:hover{border-color:rgba(167,139,250,.2)}
+.exp-company{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.exp-role{font-size:18px;font-weight:600;margin-bottom:6px}
+.exp-dur{font-size:11px;color:var(--muted);margin-bottom:14px}
+.exp-d{font-size:13px;color:var(--muted);line-height:1.65}
+footer{text-align:center;padding:40px;border-top:1px solid var(--border)}
+footer p{font-size:12px;color:var(--muted)}
+footer a{color:var(--accent)}
+@media(max-width:900px){.bento{grid-template-columns:1fr;padding:88px 20px 40px}.card-hero,.card-skills,.card-contact{grid-column:1}.proj-row{grid-template-columns:1fr}.proj-desc-short{text-align:left}.projects,.experience{padding-left:20px;padding-right:20px}nav{padding:16px 20px}}
+</style>
 </head>
-<body class="bg-slate-900 text-white font-mono p-4">
-    <div class="max-w-6xl mx-auto py-20">
-        <h1 class="text-4xl font-bold mb-20">[ SERVICES_AVAILABLE ]</h1>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {{#PROJECTS}}
-            <div class="p-8 border border-white/10 hover:bg-white hover:text-black transition-all group">
-                <span class="text-[10px] opacity-40 group-hover:text-black/40"># {{PROJ_TAGS}}</span>
-                <h3 class="text-xl font-bold mt-4 mb-4 underline">{{PROJ_NAME}}</h3>
-                <p class="text-sm opacity-60 group-hover:text-black/60">{{PROJ_DESC}}</p>
-            </div>
-            {{/PROJECTS}}
-        </div>
+<body>
+<nav>
+  <span class="nav-logo">{{NAME}}</span>
+  <div class="nav-links"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="mailto:{{EMAIL}}">Contact</a></div>
+</nav>
+<div class="bento">
+  <div class="card card-hero">
+    <div class="tag">{{TITLE}}</div>
+    <h1>Hi, I'm<br><span>{{NAME}}</span></h1>
+    <p>{{BIO}}</p>
+  </div>
+  <div class="card card-status">
+    <div class="status-dot"></div>
+    <p>Currently</p>
+    <strong>Open to Opportunities</strong>
+  </div>
+  <div class="card card-skills">
+    <h2>Skills</h2>
+    <div class="skills-wrap">{{#SKILLS}}<div class="s-chip">{{SKILL}}</div>{{/SKILLS}}</div>
+  </div>
+  <div class="card card-contact">
+    <div class="contact-big">Let's build<br><span>something great</span></div>
+    <div class="contact-links">
+      <a href="mailto:{{EMAIL}}" class="contact-link">Email me</a>
+      <a href="{{LINKEDIN}}" target="_blank" class="contact-link">LinkedIn</a>
+      <a href="{{GITHUB}}" target="_blank" class="contact-link">GitHub</a>
     </div>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'intern-clean-1',
-        category: 'Internship',
-        variation: 'Timeline Resume',
-        hasPhoto: false,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
+  </div>
+</div>
+<div class="projects" id="projects">
+  <h2>Selected Projects</h2>
+  <div class="proj-list">{{#PROJECTS}}
+    <div class="proj-row">
+      <div class="proj-name">{{PROJ_NAME}}</div>
+      <div class="proj-tags-mini"><span class="proj-tag">{{PROJ_TAGS}}</span></div>
+      <div class="proj-desc-short">{{PROJ_DESC}}</div>
+    </div>{{/PROJECTS}}
+  </div>
+</div>
+<div class="experience" id="experience">
+  <h2>Experience</h2>
+  <div class="exp-grid">{{#EXPERIENCES}}
+    <div class="exp-card">
+      <div class="exp-company">{{EXP_COMPANY}}</div>
+      <div class="exp-role">{{EXP_ROLE}}</div>
+      <div class="exp-dur">{{EXP_DURATION}}</div>
+      <div class="exp-d">{{EXP_DESC}}</div>
+    </div>{{/EXPERIENCES}}
+  </div>
+</div>
+<footer><p>Built with Portfoli AI · <a href="mailto:{{EMAIL}}">{{EMAIL}}</a></p></footer>
+<script>
+const cards=document.querySelectorAll('.card,.proj-row,.exp-card');
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}}),{threshold:.1});
+cards.forEach(c=>{c.style.opacity='0';c.style.transform='translateY(16px)';c.style.transition='opacity .6s,transform .6s';io.observe(c)});
+<\/script>
+</body></html>`
+      }
+    ]
+  },
+  {
+    id: 'editorial-dark-1',
+    category: 'Employee',
+    variation: 'Editorial Dark',
+    hasPhoto: false,
+    files: [
+      {
+        path: 'index.html',
+        content: `<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SEO_TITLE}}</title><meta name="description" content="{{SEO_DESC}}">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script type="application/ld+json">{{JSON_LD}}<\/script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#090909;--paper:#f6f3ee;--red:#c0392b;--dim:#888;--serif:'Instrument Serif',Georgia,serif;--sans:'Instrument Sans',system-ui,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:100;background:var(--paper);border-bottom:2px solid var(--ink);padding:20px 80px;display:flex;align-items:baseline;justify-content:space-between}
+.nav-name{font-family:var(--serif);font-style:italic;font-size:24px;letter-spacing:-.01em}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.hero{padding:80px 80px 60px;border-bottom:1px solid #ddd;display:grid;grid-template-columns:2fr 1fr;gap:60px;align-items:end}
+.hero-eyebrow{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:20px}
+h1{font-family:var(--serif);font-size:clamp(56px,7vw,100px);line-height:.9;letter-spacing:-.03em;margin-bottom:32px}
+h1 em{color:var(--red);font-style:italic}
+.hero-bio{font-size:16px;line-height:1.7;color:#444;max-width:380px}
+.hero-aside{text-align:right}
+.hero-contact a{display:block;font-size:13px;color:var(--dim);margin-bottom:10px;letter-spacing:.05em;transition:color .2s}
+.hero-contact a:hover{color:var(--ink)}
+.hero-cta{display:inline-block;margin-top:20px;padding:14px 32px;background:var(--ink);color:var(--paper);font-size:11px;letter-spacing:.15em;text-transform:uppercase;transition:background .2s}
+.hero-cta:hover{background:var(--red)}
+.skills-row{padding:32px 80px;border-bottom:1px solid #ddd;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.skills-row span.label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-right:8px}
+.s-pill{padding:7px 18px;border:1px solid #ccc;font-size:12px;color:#555;border-radius:2px;transition:all .2s}
+.s-pill:hover{border-color:var(--ink);color:var(--ink)}
+.content-grid{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #ddd}
+.grid-col{padding:60px 80px}
+.grid-col:first-child{border-right:1px solid #ddd}
+.section-label{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:40px;display:flex;align-items:center;gap:12px}
+.section-label::before{content:'';width:20px;height:1px;background:currentColor}
+.exp-item-e{padding:28px 0;border-bottom:1px solid #eee}
+.exp-item-e:last-child{border-bottom:none}
+.exp-co{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:6px}
+.exp-role-e{font-family:var(--serif);font-size:22px;font-style:italic;margin-bottom:4px}
+.exp-dur-e{font-size:11px;color:var(--dim);margin-bottom:10px}
+.exp-desc-e{font-size:13px;color:#555;line-height:1.65}
+.proj-item-e{padding:28px 0;border-bottom:1px solid #eee;display:flex;flex-direction:column;gap:8px}
+.proj-item-e:last-child{border-bottom:none}
+.proj-name-e{font-family:var(--serif);font-size:26px;font-style:italic;letter-spacing:-.01em}
+.proj-stack{display:flex;flex-wrap:wrap;gap:6px}
+.proj-stack span{font-size:10px;padding:3px 10px;border:1px solid #ddd;color:var(--dim);border-radius:2px}
+.proj-desc-e{font-size:12px;color:#666;line-height:1.6}
+footer{padding:40px 80px;display:flex;justify-content:space-between;align-items:center}
+.footer-serif{font-family:var(--serif);font-size:36px;font-style:italic;color:var(--dim)}
+footer p{font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:900px){nav,footer{padding:18px 24px}.hero{grid-template-columns:1fr;padding:40px 24px;gap:32px}.hero-aside{text-align:left}.skills-row,.grid-col{padding:32px 24px}.content-grid{grid-template-columns:1fr}.grid-col:first-child{border-right:none;border-bottom:1px solid #ddd}}
+</style>
 </head>
-<body class="bg-white text-gray-800 p-8 md:p-16">
-    <div class="max-w-3xl mx-auto border-t-8 border-blue-600 pt-12">
-        <h1 class="text-4xl font-bold mb-2 tracking-tight">{{NAME}}</h1>
-        <p class="text-blue-600 font-bold mb-12">{{TITLE}}</p>
-        <section class="mb-12">
-            <h2 class="text-sm font-bold uppercase tracking-widest text-gray-400 mb-6">Objective</h2>
-            <p class="text-lg leading-relaxed">{{BIO}}</p>
-        </section>
-        <section class="space-y-8">
-            <h2 class="text-sm font-bold uppercase tracking-widest text-gray-400">Experience</h2>
-            {{#EXPERIENCES}}
-            <div class="flex flex-col md:flex-row gap-4">
-                <span class="w-32 text-xs font-bold text-gray-400">{{EXP_DURATION}}</span>
-                <div>
-                    <h3 class="font-bold text-gray-900">{{EXP_ROLE}}</h3>
-                    <p class="text-sm text-gray-600 mb-2">{{EXP_COMPANY}}</p>
-                    <p class="text-sm text-gray-500 leading-relaxed">{{EXP_DESC}}</p>
-                </div>
-            </div>
-            {{/EXPERIENCES}}
-        </section>
+<body>
+<nav>
+  <span class="nav-name">{{NAME}}</span>
+  <div class="nav-links"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="mailto:{{EMAIL}}">Hire</a></div>
+</nav>
+<div class="hero">
+  <div>
+    <p class="hero-eyebrow">{{TITLE}}</p>
+    <h1>{{NAME}}<br><em>builds</em><br>things.</h1>
+    <p class="hero-bio">{{BIO}}</p>
+  </div>
+  <div class="hero-aside">
+    <div class="hero-contact">
+      <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+      <a href="{{LINKEDIN}}" target="_blank">LinkedIn</a>
+      <a href="{{GITHUB}}" target="_blank">GitHub</a>
     </div>
-</body>
-</html>`
-            }
-        ]
-    },
-    {
-        id: 'founder-minimal-1',
-        category: 'Founder',
-        variation: 'Minimal Clean',
-        hasPhoto: true,
-        files: [
-            {
-                path: 'index.html',
-                content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{SEO_TITLE}}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>body { background: #111; color: white; }</style>
-</head>
-<body class="flex items-center justify-center min-h-screen p-8">
-    <div class="max-w-2xl text-center">
-        <h1 class="text-5xl font-bold mb-8 leading-tight tracking-tighter">{{NAME}}</h1>
-        <p class="text-xl text-white/40 mb-12 font-medium leading-relaxed italic">"{{BIO}}"</p>
-        <div class="flex justify-center gap-8 lowercase text-sm font-mono opacity-20">
-            <a href="mailto:{{EMAIL}}">mail</a>
-            <a href="{{TWITTER}}">tw</a>
-            <a href="{{LINKEDIN}}">li</a>
-        </div>
-    </div>
-</body>
-</html>`
-            }
-        ]
-    }
+    <a href="mailto:{{EMAIL}}" class="hero-cta">Get in Touch</a>
+  </div>
+</div>
+<div class="skills-row">
+  <span class="label">Stack</span>
+  {{#SKILLS}}<span class="s-pill">{{SKILL}}</span>{{/SKILLS}}
+</div>
+<div class="content-grid">
+  <div class="grid-col" id="experience">
+    <div class="section-label">Experience</div>
+    {{#EXPERIENCES}}<div class="exp-item-e">
+      <div class="exp-co">{{EXP_COMPANY}}</div>
+      <div class="exp-role-e">{{EXP_ROLE}}</div>
+      <div class="exp-dur-e">{{EXP_DURATION}}</div>
+      <div class="exp-desc-e">{{EXP_DESC}}</div>
+    </div>{{/EXPERIENCES}}
+  </div>
+  <div class="grid-col" id="projects">
+    <div class="section-label">Projects</div>
+    {{#PROJECTS}}<div class="proj-item-e">
+      <div class="proj-name-e">{{PROJ_NAME}}</div>
+      <div class="proj-stack"><span>{{PROJ_TAGS}}</span></div>
+      <div class="proj-desc-e">{{PROJ_DESC}}</div>
+    </div>{{/PROJECTS}}
+  </div>
+</div>
+<footer>
+  <div class="footer-serif">{{NAME}}</div>
+  <p>Built with Portfoli AI</p>
+</footer>
+<script>
+const items=document.querySelectorAll('.exp-item-e,.proj-item-e,.s-pill');
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='none'}}),{threshold:.05});
+items.forEach(i=>{i.style.opacity='0';i.style.transform='translateX(-8px)';i.style.transition='opacity .5s,transform .5s';io.observe(i)});
+<\/script>
+</body></html>`
+      }
+    ]
+  }
 ];

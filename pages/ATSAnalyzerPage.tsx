@@ -1,8 +1,8 @@
-
-import React, { useState, useRef } from 'react';
-import { 
-  Cpu, Target, RefreshCw, BarChart3, 
-  Upload, FileText, ChevronDown, Sparkles 
+import React, { useState, useRef, useId } from 'react';
+import {
+  Cpu, Target, RefreshCw, BarChart3,
+  Upload, FileText, ChevronDown, Sparkles,
+  CheckCircle, AlertCircle, Lightbulb, ArrowRight
 } from 'lucide-react';
 import { GoogleGenAI, Type } from "@google/genai";
 
@@ -27,25 +27,91 @@ interface AnalysisResult {
   roleMatch: string;
 }
 
+function ScoreRing({ score }: { score: number }) {
+  const r = 70;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - score / 100);
+
+  const color = score >= 80
+    ? 'var(--success)'
+    : score >= 50
+    ? 'var(--warning)'
+    : 'var(--error)';
+
+  const label = score >= 80 ? 'Excellent' : score >= 50 ? 'Fair' : 'Needs Work';
+
+  return (
+    <div className="flex flex-col items-center gap-3" aria-label={`ATS score: ${score} out of 100`}>
+      <div className="relative w-44 h-44">
+        <svg
+          className="w-full h-full -rotate-90"
+          viewBox="0 0 160 160"
+          aria-hidden="true"
+        >
+          <circle cx="80" cy="80" r={r} fill="none" stroke="var(--bg-elevated)" strokeWidth="10" />
+          <circle
+            cx="80" cy="80" r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth="10"
+            strokeDasharray={circ}
+            strokeDashoffset={offset}
+            strokeLinecap="round"
+            style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.22,1,0.36,1)' }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span
+            className="font-display font-black text-5xl"
+            style={{ color, lineHeight: 1 }}
+          >
+            {score}
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-widest mt-1" style={{ color: 'var(--text-muted)' }}>
+            / 100
+          </span>
+        </div>
+      </div>
+      <span
+        className="badge"
+        style={score >= 80
+          ? { background: 'rgba(52,211,153,0.1)', color: 'var(--success)', border: '1px solid rgba(52,211,153,0.25)' }
+          : score >= 50
+          ? { background: 'rgba(251,146,60,0.1)', color: 'var(--warning)', border: '1px solid rgba(251,146,60,0.25)' }
+          : { background: 'rgba(248,113,113,0.1)', color: 'var(--error)', border: '1px solid rgba(248,113,113,0.25)' }
+        }
+      >
+        {label} Match
+      </span>
+    </div>
+  );
+}
+
 const ATSAnalyzerPage: React.FC = () => {
-  const [text, setText] = useState('');
-  const [jobRole, setJobRole] = useState(ROLES[0]);
+  const roleSelectId = useId();
+  const customRoleId = useId();
+  const textareaId   = useId();
+
+  const [text, setText]           = useState('');
+  const [jobRole, setJobRole]     = useState(ROLES[0]);
   const [customRole, setCustomRole] = useState('');
   const [isCustomRole, setIsCustomRole] = useState(false);
-  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [result, setResult]       = useState<AnalysisResult | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
-  const [fileName, setFileName] = useState<string | null>(null);
+  const [fileName, setFileName]   = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    document.title = 'ATS Analyzer — Portfoli AI';
+    return () => { document.title = 'Portfoli AI — Build & Deploy Stunning Portfolios'; };
+  }, []);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setFileName(file.name);
       const reader = new FileReader();
-      reader.onload = (event) => {
-        const content = event.target?.result as string;
-        setText(content);
-      };
+      reader.onload = (event) => setText(event.target?.result as string);
       reader.readAsText(file);
     }
   };
@@ -53,15 +119,18 @@ const ATSAnalyzerPage: React.FC = () => {
   const analyzeWithAI = async () => {
     if (!text) return;
     setAnalyzing(true);
-    
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      const apiKey =
+        (import.meta.env.VITE_GEMINI_API_KEY as string) ||
+        (process.env.GEMINI_API_KEY as string) ||
+        (process.env.API_KEY as string);
+      const ai = new GoogleGenAI({ apiKey });
       const targetRole = isCustomRole ? customRole : jobRole;
-      
+
       const prompt = `
         Analyze the following resume text against the job role: "${targetRole}".
         Provide a detailed ATS score and feedback in JSON format.
-        
+
         Resume Content:
         """
         ${text}
@@ -69,8 +138,8 @@ const ATSAnalyzerPage: React.FC = () => {
       `;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: prompt,
+        model: "gemini-2.0-flash",
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
         config: {
           responseMimeType: "application/json",
           responseSchema: {
@@ -87,16 +156,16 @@ const ATSAnalyzerPage: React.FC = () => {
         }
       });
 
-      const data = JSON.parse(response.text || '{}') as AnalysisResult;
+      const rawText = response.candidates?.[0]?.content?.parts?.[0]?.text ?? response.text ?? '{}';
+      const data = JSON.parse(rawText) as AnalysisResult;
       setResult(data);
     } catch (error) {
       console.error("AI Analysis failed:", error);
-      // Fallback display if API fails
       setResult({
         score: 0,
         detectedSkills: ["Error analyzing"],
         missingSkills: ["Check your API Key / Environment"],
-        suggestions: ["Please ensure your text content is valid."],
+        suggestions: ["Please ensure your text content is valid and the API key is set."],
         roleMatch: "Analysis could not be completed at this time."
       });
     } finally {
@@ -104,260 +173,414 @@ const ATSAnalyzerPage: React.FC = () => {
     }
   };
 
-  const getScoreColor = (s: number) => {
-    if (s >= 80) return 'text-[#ccff00]';
-    if (s >= 50) return 'text-yellow-500';
-    return 'text-red-500';
-  };
-
   return (
-    <div className="min-h-screen bg-[#080808] pt-32 pb-20 px-4">
-      <div className="max-w-[90rem] mx-auto">
-        
-        {/* Header Section */}
-        <div className="mb-20">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#ccff00]/10 border border-[#ccff00]/20 rounded-full text-[#ccff00] text-[10px] font-bold uppercase tracking-widest mb-6">
-            <Cpu className="w-3 h-3" /> AI Powered Analysis
-          </div>
-          <h1 className="font-display text-[8vw] lg:text-[6vw] leading-[0.85] font-black text-white uppercase tracking-tighter mb-8">
-            ATS <span className="text-[#ccff00]">OPTIMIZER</span>
+    <div className="page-wrapper pb-20">
+
+      {/* Ambient background glow */}
+      <div
+        aria-hidden="true"
+        className="absolute top-16 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)',
+          filter: 'blur(80px)',
+        }}
+      />
+
+      <div className="container relative z-10 pt-14">
+
+        {/* ── Page header ── */}
+        <div className="mb-14 animate-slide-up">
+          <span className="badge badge-accent mb-4">
+            <Cpu className="w-3 h-3" aria-hidden="true" />
+            AI-Powered ATS Analysis
+          </span>
+          <h1
+            className="font-display font-bold mb-3"
+            style={{
+              fontSize: 'clamp(2.2rem, 6vw, 4rem)',
+              letterSpacing: '-0.03em',
+              color: 'var(--text-primary)',
+              lineHeight: 1.05,
+            }}
+          >
+            ATS{' '}
+            <span className="gradient-text font-serif italic">Optimizer</span>
           </h1>
-          <div className="h-[1px] w-full bg-white/10" />
+          <p style={{ color: 'var(--text-secondary)', maxWidth: 520 }}>
+            Paste your resume or upload a file. Our AI scores against your target role and
+            surfaces exactly which keywords are missing.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-16">
-          
-          {/* Main Input Area */}
-          <div className="lg:col-span-7 space-y-12">
-            
-            {/* Step 1: Role Selection */}
-            <section className="bg-[#111] border border-white/10 rounded-[2rem] p-8 md:p-12 relative group overflow-hidden">
-               <div className="absolute top-0 right-0 p-6 opacity-20 group-hover:opacity-100 transition-opacity">
-                  <span className="font-display font-black text-6xl text-[#ccff00]/10">01</span>
-               </div>
-              
-              <h2 className="text-2xl font-display font-bold text-white uppercase mb-8 flex items-center gap-3">
-                <Target className="w-6 h-6 text-[#ccff00]" /> Target Role
-              </h2>
-              
-              <div className="space-y-6">
-                <div className="relative">
-                  <select 
-                    disabled={isCustomRole}
-                    className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl py-5 px-6 text-white focus:outline-none focus:border-[#ccff00] appearance-none disabled:opacity-30 transition-all font-mono text-sm uppercase tracking-wide cursor-pointer"
-                    value={jobRole}
-                    onChange={e => setJobRole(e.target.value)}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+          {/* ── Left: Input ── */}
+          <div className="lg:col-span-7 space-y-6">
+
+            {/* Step 1: Role selection */}
+            <section
+              className="surface-card overflow-hidden relative"
+              aria-labelledby="step1-heading"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-0.5"
+                style={{ background: 'linear-gradient(90deg, var(--accent), var(--accent-2))' }}
+              />
+              <div className="p-8 space-y-5">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'var(--accent-dim)', border: '1px solid var(--border)' }}
+                    aria-hidden="true"
                   >
-                    {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-                  </select>
-                  <ChevronDown className="absolute right-6 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 pointer-events-none" />
-                </div>
-                
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                     <div className="relative flex items-center">
-                       <input 
-                        type="checkbox" 
-                        id="custom-toggle" 
-                        className="peer h-5 w-5 cursor-pointer appearance-none rounded border border-white/20 bg-[#0a0a0a] checked:border-[#ccff00] checked:bg-[#ccff00] transition-all"
-                        checked={isCustomRole}
-                        onChange={() => setIsCustomRole(!isCustomRole)}
-                       />
-                       <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-black opacity-0 peer-checked:opacity-100">
-                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                         </svg>
-                       </div>
-                     </div>
-                     <label htmlFor="custom-toggle" className="text-xs font-mono font-bold uppercase text-slate-400 cursor-pointer hover:text-white transition-colors">Define Custom Role</label>
+                    <Target className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                   </div>
-                  <input 
-                    disabled={!isCustomRole}
-                    type="text" 
-                    placeholder="e.g. Lead VR/AR Engineer"
-                    className="w-full bg-[#0a0a0a] border border-white/10 rounded-xl py-4 px-6 text-white focus:outline-none focus:border-[#ccff00] disabled:opacity-30 transition-all font-mono text-sm"
-                    value={customRole}
-                    onChange={e => setCustomRole(e.target.value)}
-                  />
+                  <h2 id="step1-heading" className="font-display font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
+                    Target Role
+                  </h2>
                 </div>
+
+                <div className="form-field">
+                  <label htmlFor={roleSelectId} className="form-label">Select Job Role</label>
+                  <div className="relative">
+                    <select
+                      id={roleSelectId}
+                      disabled={isCustomRole}
+                      className="form-input w-full"
+                      style={{ paddingRight: '2.5rem', appearance: 'none' }}
+                      value={jobRole}
+                      onChange={e => setJobRole(e.target.value)}
+                      aria-disabled={isCustomRole}
+                    >
+                      {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                    <ChevronDown
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
+                      style={{ color: 'var(--text-muted)' }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    role="switch"
+                    aria-checked={isCustomRole}
+                    onClick={() => setIsCustomRole(p => !p)}
+                    className="relative w-10 h-5 rounded-full transition-all duration-300 flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    style={{
+                      background: isCustomRole ? 'var(--accent)' : 'var(--bg-elevated)',
+                      border: '1px solid var(--border)',
+                    }}
+                    aria-label="Toggle custom role input"
+                  >
+                    <span
+                      className="absolute top-0.5 left-0.5 w-4 h-4 rounded-full transition-transform duration-300"
+                      style={{
+                        background: isCustomRole ? '#fff' : 'var(--text-muted)',
+                        transform: isCustomRole ? 'translateX(20px)' : 'translateX(0)',
+                      }}
+                    />
+                  </button>
+                  <label
+                    className="text-xs font-mono font-bold uppercase tracking-wider cursor-pointer"
+                    style={{ color: 'var(--text-secondary)' }}
+                    onClick={() => setIsCustomRole(p => !p)}
+                  >
+                    Define Custom Role
+                  </label>
+                </div>
+
+                {isCustomRole && (
+                  <div className="form-field animate-fade-in">
+                    <label htmlFor={customRoleId} className="form-label">Custom Role Title</label>
+                    <input
+                      id={customRoleId}
+                      type="text"
+                      placeholder="e.g. Lead VR/AR Engineer"
+                      className="form-input"
+                      value={customRole}
+                      onChange={e => setCustomRole(e.target.value)}
+                    />
+                  </div>
+                )}
               </div>
             </section>
 
-            {/* Step 2: Resume Input */}
-            <section className="bg-[#111] border border-white/10 rounded-[2rem] p-8 md:p-12 relative group overflow-hidden">
-               <div className="absolute top-0 right-0 p-6 opacity-20 group-hover:opacity-100 transition-opacity">
-                  <span className="font-display font-black text-6xl text-[#ccff00]/10">02</span>
-               </div>
+            {/* Step 2: Resume input */}
+            <section
+              className="surface-card overflow-hidden relative"
+              aria-labelledby="step2-heading"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-0.5"
+                style={{ background: 'linear-gradient(90deg, var(--accent-2), var(--accent-3))' }}
+              />
+              <div className="p-8 space-y-5">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'var(--accent-dim)', border: '1px solid var(--border)' }}
+                    aria-hidden="true"
+                  >
+                    <FileText className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                  </div>
+                  <h2 id="step2-heading" className="font-display font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
+                    Resume Content
+                  </h2>
+                </div>
 
-              <h2 className="text-2xl font-display font-bold text-white uppercase mb-8 flex items-center gap-3">
-                <FileText className="w-6 h-6 text-[#ccff00]" /> Resume Data
-              </h2>
-
-              <div className="space-y-6">
-                <div 
+                {/* File upload zone */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={fileName ? `Resume file selected: ${fileName}. Click to change.` : 'Upload resume file (.txt or .md)'}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border border-dashed rounded-2xl p-10 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 group/upload ${
-                    fileName 
-                      ? 'border-[#ccff00] bg-[#ccff00]/5' 
-                      : 'border-white/20 hover:border-[#ccff00] hover:bg-white/5'
-                  }`}
-                >
-                  <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    className="hidden" 
-                    accept=".txt,.md,.rtf"
-                    onChange={handleFileUpload} 
-                  />
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-6 transition-all duration-300 ${fileName ? 'bg-[#ccff00] text-black' : 'bg-white/10 text-slate-400 group-hover/upload:bg-white group-hover/upload:text-black'}`}>
-                    <Upload className="w-6 h-6" />
-                  </div>
-                  <p className="font-bold text-white uppercase tracking-wider text-sm mb-2">{fileName || 'Upload Resume File'}</p>
-                  <p className="text-[10px] font-mono text-slate-500 uppercase">.txt or .md format</p>
-                </div>
-
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                     <span className="bg-[#111] px-4 text-[10px] font-mono text-slate-600 uppercase">OR</span>
-                  </div>
-                  <div className="h-[1px] bg-white/10 w-full" />
-                </div>
-
-                <textarea 
-                  className="w-full min-h-[200px] bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 text-sm font-mono text-slate-300 focus:outline-none focus:border-[#ccff00] placeholder-slate-700 resize-none transition-colors"
-                  placeholder="Paste raw text content here..."
-                  value={text}
-                  onChange={e => {
-                    setText(e.target.value);
-                    setFileName(null);
+                  onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && fileInputRef.current?.click()}
+                  className="flex flex-col items-center justify-center text-center cursor-pointer rounded-2xl py-10 px-6 transition-all duration-300 relative"
+                  style={{
+                    border: `2px dashed ${fileName ? 'var(--accent)' : 'var(--border)'}`,
+                    background: fileName ? 'var(--accent-dim)' : 'var(--bg-elevated)',
                   }}
-                />
-              </div>
+                  onMouseEnter={e => { if (!fileName) (e.currentTarget as HTMLElement).style.borderColor = 'var(--accent)'; }}
+                  onMouseLeave={e => { if (!fileName) (e.currentTarget as HTMLElement).style.borderColor = 'var(--border)'; }}
+                >
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    className="sr-only"
+                    accept=".txt,.md,.rtf"
+                    onChange={handleFileUpload}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                  />
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
+                    style={{
+                      background: fileName ? 'var(--accent)' : 'var(--bg-overlay)',
+                      transition: 'background 0.3s',
+                    }}
+                    aria-hidden="true"
+                  >
+                    <Upload className="w-5 h-5" style={{ color: fileName ? '#fff' : 'var(--text-muted)' }} />
+                  </div>
+                  <p className="font-display font-bold text-sm mb-1" style={{ color: 'var(--text-primary)' }}>
+                    {fileName || 'Upload Resume File'}
+                  </p>
+                  <p className="font-mono text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                    .txt or .md format · click or drop
+                  </p>
+                </div>
 
-              <button 
-                onClick={analyzeWithAI}
-                disabled={!text || analyzing}
-                className="w-full mt-10 py-6 bg-[#ccff00] hover:bg-white text-black rounded-xl font-display font-black text-xl uppercase tracking-widest flex items-center justify-center gap-3 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-[0.99]"
-              >
-                {analyzing ? (
-                  <>
-                    <RefreshCw className="w-5 h-5 animate-spin" />
-                    PROCESSING
-                  </>
-                ) : (
-                  <>
-                    RUN ANALYSIS <Sparkles className="w-5 h-5" />
-                  </>
-                )}
-              </button>
+                {/* OR divider */}
+                <div className="flex items-center gap-4" role="separator">
+                  <div className="h-px flex-1" style={{ background: 'var(--border)' }} />
+                  <span className="font-mono text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>or paste text</span>
+                  <div className="h-px flex-1" style={{ background: 'var(--border)' }} />
+                </div>
+
+                {/* Textarea */}
+                <div className="form-field">
+                  <label htmlFor={textareaId} className="form-label">Paste Resume Text</label>
+                  <textarea
+                    id={textareaId}
+                    className="form-textarea font-mono text-sm"
+                    style={{ minHeight: '200px' }}
+                    placeholder="Paste your resume text here..."
+                    value={text}
+                    onChange={e => { setText(e.target.value); setFileName(null); }}
+                    aria-multiline="true"
+                  />
+                </div>
+
+                {/* Analyse button */}
+                <button
+                  onClick={analyzeWithAI}
+                  disabled={!text || analyzing}
+                  className="btn-primary w-full justify-center py-4 text-base mt-2"
+                  aria-busy={analyzing}
+                  aria-label={analyzing ? 'Analyzing resume, please wait' : 'Run ATS analysis'}
+                >
+                  {analyzing ? (
+                    <><RefreshCw className="w-5 h-5 animate-spin" aria-hidden="true" /> Analyzing…</>
+                  ) : (
+                    <>Run Analysis <Sparkles className="w-5 h-5" aria-hidden="true" /></>
+                  )}
+                </button>
+              </div>
             </section>
           </div>
 
-          {/* Results Sidebar */}
+          {/* ── Right: Results ── */}
           <div className="lg:col-span-5">
-            <div className="bg-[#111] border border-white/10 rounded-[2rem] p-8 md:p-10 sticky top-32 min-h-[600px] flex flex-col">
-              <h3 className="text-slate-500 text-[10px] font-mono font-bold uppercase tracking-widest mb-10 text-center border-b border-white/5 pb-6">
-                Analysis Results
-              </h3>
-              
-              {result ? (
-                <div className="flex-1 flex flex-col animate-in fade-in slide-in-from-bottom-10 duration-700">
-                  
-                  {/* Score Visualization */}
-                  <div className="flex justify-center mb-12 relative">
-                    <div className="w-48 h-48 relative flex items-center justify-center">
-                       {/* Background Circle */}
-                       <svg className="w-full h-full transform -rotate-90">
-                         <circle
-                           cx="96" cy="96" r="88"
-                           fill="none"
-                           stroke="#1a1a1a"
-                           strokeWidth="8"
-                         />
-                         {/* Progress Circle */}
-                         <circle
-                           cx="96" cy="96" r="88"
-                           fill="none"
-                           stroke="currentColor"
-                           strokeWidth="8"
-                           strokeDasharray={2 * Math.PI * 88}
-                           strokeDashoffset={2 * Math.PI * 88 * (1 - result.score / 100)}
-                           className={`${getScoreColor(result.score)} transition-all duration-1000 ease-out`}
-                         />
-                       </svg>
-                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                         <span className={`text-6xl font-display font-black ${getScoreColor(result.score)}`}>
-                           {result.score}
-                         </span>
-                         <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mt-1">Match Rate</span>
-                       </div>
-                    </div>
-                  </div>
+            <div
+              className="rounded-2xl overflow-hidden sticky top-24"
+              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
+              role="region"
+              aria-label="Analysis Results"
+              aria-live="polite"
+            >
+              {/* Top gradient line */}
+              <div
+                aria-hidden="true"
+                className="h-0.5"
+                style={{ background: 'linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3))' }}
+              />
 
-                  <div className="space-y-8 flex-1">
+              <div className="p-6 md:p-8 min-h-[580px] flex flex-col">
+                <h3
+                  className="font-mono text-xs uppercase tracking-widest text-center pb-5 mb-5"
+                  style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}
+                >
+                  Analysis Results
+                </h3>
+
+                {result ? (
+                  <div className="flex-1 flex flex-col gap-6 animate-scale-in">
+
+                    {/* Score ring */}
+                    <div className="flex justify-center py-2">
+                      <ScoreRing score={result.score} />
+                    </div>
+
+                    {/* Divider */}
+                    <div style={{ height: 1, background: 'var(--border)' }} />
+
+                    {/* Role match summary */}
                     <div>
-                      <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
-                         Executive Summary
-                      </h4>
-                      <p className="text-sm font-mono text-white leading-relaxed p-4 bg-white/5 rounded-xl border border-white/10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <BarChart3 className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+                        <h4 className="font-mono text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                          Executive Summary
+                        </h4>
+                      </div>
+                      <p
+                        className="text-sm leading-relaxed p-4 rounded-xl font-mono"
+                        style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}
+                      >
                         {result.roleMatch}
                       </p>
                     </div>
 
+                    {/* Detected skills */}
                     <div>
-                      <h4 className="text-[10px] font-bold text-[#ccff00] uppercase tracking-widest mb-3">
-                        Detected Keywords
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex items-center gap-2 mb-3">
+                        <CheckCircle className="w-3.5 h-3.5" style={{ color: 'var(--success)' }} aria-hidden="true" />
+                        <h4 className="font-mono text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--success)' }}>
+                          Detected Keywords ({result.detectedSkills.length})
+                        </h4>
+                      </div>
+                      <div className="flex flex-wrap gap-2" role="list" aria-label="Detected skills">
                         {result.detectedSkills.map(skill => (
-                          <span key={skill} className="px-3 py-1 bg-[#ccff00]/10 text-[#ccff00] text-[10px] font-bold rounded-full uppercase border border-[#ccff00]/20 tracking-wider">
+                          <span
+                            key={skill}
+                            role="listitem"
+                            className="badge"
+                            style={{ background: 'rgba(52,211,153,0.1)', color: 'var(--success)', border: '1px solid rgba(52,211,153,0.2)' }}
+                          >
                             {skill}
                           </span>
                         ))}
                       </div>
                     </div>
 
-                    <div>
-                      <h4 className="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-3">
-                        Critical Missing Keywords
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
-                        {result.missingSkills.map(skill => (
-                          <span key={skill} className="px-3 py-1 bg-red-500/10 text-red-400 text-[10px] font-bold rounded-full uppercase border border-red-500/20 tracking-wider opacity-80">
-                            {skill}
-                          </span>
-                        ))}
+                    {/* Missing skills */}
+                    {result.missingSkills.length > 0 && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <AlertCircle className="w-3.5 h-3.5" style={{ color: 'var(--error)' }} aria-hidden="true" />
+                          <h4 className="font-mono text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--error)' }}>
+                            Missing Keywords ({result.missingSkills.length})
+                          </h4>
+                        </div>
+                        <div className="flex flex-wrap gap-2" role="list" aria-label="Missing skills">
+                          {result.missingSkills.map(skill => (
+                            <span
+                              key={skill}
+                              role="listitem"
+                              className="badge"
+                              style={{ background: 'rgba(248,113,113,0.1)', color: 'var(--error)', border: '1px solid rgba(248,113,113,0.2)' }}
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
-                    <div className="pt-6 border-t border-white/10">
-                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">
-                        Optimization Protocol
-                      </h4>
-                      <ul className="space-y-3">
+                    {/* Suggestions */}
+                    <div style={{ borderTop: '1px solid var(--border)', paddingTop: '1.25rem' }}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <Lightbulb className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+                        <h4 className="font-mono text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                          Optimization Tips
+                        </h4>
+                      </div>
+                      <ol className="space-y-3" role="list">
                         {result.suggestions.map((s, i) => (
-                          <li key={i} className="flex gap-3 text-xs text-slate-300 leading-relaxed group">
-                            <span className="text-[#ccff00] mt-1">/</span>
-                            <span className="group-hover:text-white transition-colors">{s}</span>
+                          <li
+                            key={i}
+                            className="flex gap-3 text-sm leading-relaxed"
+                            style={{ color: 'var(--text-secondary)' }}
+                          >
+                            <span
+                              className="font-display font-bold text-xs flex-shrink-0 mt-0.5"
+                              style={{ color: 'var(--accent)' }}
+                              aria-hidden="true"
+                            >
+                              {String(i + 1).padStart(2, '0')}
+                            </span>
+                            {s}
                           </li>
                         ))}
-                      </ul>
+                      </ol>
+                    </div>
+
+                    {/* Retry */}
+                    <button
+                      onClick={() => setResult(null)}
+                      className="btn-ghost w-full justify-center text-sm mt-auto"
+                      aria-label="Clear results and start a new analysis"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> New Analysis
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex-1 flex flex-col items-center justify-center gap-5 text-center">
+                    <div
+                      className="w-20 h-20 rounded-2xl flex items-center justify-center"
+                      style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}
+                      aria-hidden="true"
+                    >
+                      <BarChart3 className="w-8 h-8" style={{ color: 'var(--text-muted)' }} />
+                    </div>
+                    <div style={{ maxWidth: 240 }}>
+                      <p className="font-display font-bold text-xl mb-2" style={{ color: 'var(--text-primary)' }}>
+                        Ready to Analyze
+                      </p>
+                      <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                        Select your target role, paste your resume, and hit Run Analysis.
+                      </p>
+                    </div>
+                    <div
+                      className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider"
+                      style={{ color: 'var(--text-muted)' }}
+                      aria-hidden="true"
+                    >
+                      <span>Fill form</span>
+                      <ArrowRight className="w-3 h-3" />
+                      <span>Run analysis</span>
+                      <ArrowRight className="w-3 h-3" />
+                      <span>Get score</span>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="flex-1 flex flex-col items-center justify-center text-slate-600 gap-6 opacity-50">
-                  <div className="w-24 h-24 rounded-full border border-white/10 flex items-center justify-center bg-white/5">
-                    <BarChart3 className="w-8 h-8" />
-                  </div>
-                  <div className="text-center max-w-[200px]">
-                    <p className="font-display font-bold text-white uppercase text-xl mb-2">Awaiting Data</p>
-                    <p className="text-[10px] font-mono uppercase tracking-widest">Input resume & role to initialize scan sequence</p>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
+
         </div>
       </div>
     </div>

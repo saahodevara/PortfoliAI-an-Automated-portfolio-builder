@@ -1,0 +1,39 @@
+{
+    "id": "creative-motion",
+    "name": "Kinetic Flow",
+    "description": "High-energy template for creative directors and motion designers. Control the animation speed directly.",
+    "bestFor": "Creative Directors",
+    "previewImage": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000&auto=format&fit=crop",
+    "tags": [
+        "Creative",
+        "Animation",
+        "Bold"
+    ],
+    "config": {
+        "customFields": [
+            {
+                "key": "animationSpeed",
+                "label": "Animation Speed",
+                "type": "select",
+                "options": [
+                    "Slow",
+                    "Normal",
+                    "Fast"
+                ],
+                "defaultValue": "Normal"
+            },
+            {
+                "key": "heroText",
+                "label": "Hero Headline",
+                "type": "text",
+                "placeholder": "Enter a bold statement"
+            }
+        ]
+    },
+    "files": [
+        {
+            "path": "index.html",
+            "content": "<!DOCTYPE html><html><head><title>{{NAME}}</title><style>body{animation-duration:{{animationSpeed}}s}</style></head><body><h1>{{heroText}}</h1><h2>{{NAME}}</h2></body></html>"
+        }
+    ]
+}

@@ -1,0 +1,39 @@
+{
+    "id": "photography-pro",
+    "name": "Lumina Gallery",
+    "description": "A visual-first template designed for photographers and visual artists. Features a customizable gallery layout.",
+    "bestFor": "Photographers",
+    "previewImage": "https://images.unsplash.com/photo-1554048612-387768052bf7?q=80&w=2000&auto=format&fit=crop",
+    "tags": [
+        "Photography",
+        "Visual",
+        "Gallery"
+    ],
+    "config": {
+        "customFields": [
+            {
+                "key": "galleryLayout",
+                "label": "Gallery Layout",
+                "type": "select",
+                "options": [
+                    "Grid",
+                    "Masonry",
+                    "Horizontal"
+                ],
+                "defaultValue": "Masonry"
+            },
+            {
+                "key": "accentColor",
+                "label": "Accent Color",
+                "type": "text",
+                "placeholder": "#ff0000"
+            }
+        ]
+    },
+    "files": [
+        {
+            "path": "index.html",
+            "content": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><title>{{NAME}} - Portfolio</title><style>body{background:#111;color:#eee;font-family:sans-serif}.gallery{display:{{galleryLayout}}}.accent{color:{{accentColor}}}</style></head><body><h1>{{NAME}}</h1><p class=\"accent\">{{TITLE}}</p><div class=\"gallery\">{{#PROJECTS}}<img src=\"{{PROJ_IMG}}\" />{{/PROJECTS}}</div></body></html>"
+        }
+    ]
+}

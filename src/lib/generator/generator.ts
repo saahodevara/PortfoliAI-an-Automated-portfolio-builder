@@ -25,6 +25,8 @@ export const generatePortfolioBundle = async (data: PortfolioData, templateFiles
             .replace(/{{LINKEDIN}}/g, data.linkedin || '')
             .replace(/{{INSTAGRAM}}/g, data.instagram || '')
             .replace(/{{TWITTER}}/g, data.twitter || '')
+            .replace(/{{CUSTOMERS_COUNT}}/g, data.customersCount || '0')
+            .replace(/{{REVIEWS}}/g, data.reviews || 'No reviews yet')
             .replace(/{{SEO_TITLE}}/g, seo.title)
             .replace(/{{SEO_DESC}}/g, seo.description)
             .replace(/{{JSON_LD}}/g, JSON.stringify(seo.structuredData));
@@ -57,6 +59,17 @@ export const generatePortfolioBundle = async (data: PortfolioData, templateFiles
                     .replace(/{{PROJ_TAGS}}/g, proj.techStack.join(', '))
             ).join('');
             content = content.replace(projRegex, items);
+        }
+
+        // Skills Loop
+        const skillsRegex = /{{#SKILLS}}([\s\S]*?){{\/SKILLS}}/;
+        const skillsMatch = content.match(skillsRegex);
+        if (skillsMatch) {
+            const template = skillsMatch[1];
+            const items = (data.skills || []).map(skill =>
+                template.replace(/{{SKILL}}/g, skill)
+            ).join('');
+            content = content.replace(skillsRegex, items);
         }
 
         zip.file(file.path, content);

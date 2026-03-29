@@ -1,125 +1,270 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PORTFOLI AI | Bold Future</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta name="description" content="Portfoli AI — Build stunning, SEO-optimized portfolio websites in minutes. AI-powered content, one-click Netlify deployment, and beautiful templates for freshers, professionals, and businesses." />
+  <meta name="keywords" content="portfolio builder, AI portfolio, developer portfolio, resume website, deploy portfolio, netlify, fresher portfolio" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0a0a0f" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Portfoli AI — Build &amp; Deploy Stunning Portfolios" />
+  <meta property="og:description" content="AI-powered portfolio builder for developers, designers, and businesses. Build, deploy, and get discovered." />
+  <meta property="og:image" content="/og-image.png" />
+  <meta property="og:url" content="https://portfoliai.app" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Portfoli AI" />
+  <meta name="twitter:description" content="Build stunning portfolios with AI in minutes. One-click Netlify deploy." />
+  <meta name="twitter:image" content="/og-image.png" />
+
+  <!-- Apple PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>Portfoli AI — Build &amp; Deploy Stunning Portfolios</title>
+
+  <!-- Theme init: run synchronously before any paint to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('portfoliai-theme');
+        var theme = (stored === 'light' || stored === 'dark')
+          ? stored
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet">
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,600&display=swap"
+    rel="stylesheet" />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Portfoli AI",
+    "description": "AI-powered portfolio builder for developers, designers, and businesses.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://portfoliai.app",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <!-- ── Splash screen styles (ALL scoped to #splash — no global resets) ── -->
   <style>
-    :root {
-      --bg-depth: #080808;
-      --accent: #ccff00;
-      /* Acid Lime */
-      --accent-glow: rgba(204, 255, 0, 0.4);
-    }
+    /* Only set body background to avoid white flash; nothing else touches layout */
+    body { background-color: #08080f; }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-depth);
-      color: #f8fafc;
-      overflow-x: hidden;
-    }
-
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-      font-family: 'Syne', sans-serif;
-    }
-
-    .font-display {
-      font-family: 'Syne', sans-serif;
-    }
-
-    .font-mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    /* Noise Texture Overlay */
-    .bg-noise {
+    /* ── Splash overlay ── */
+    #splash {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 5;
-      opacity: 0.03;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 9999;
+      background: #08080f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #splash.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
+    /* Ambient glow */
+    #splash::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 40%, rgba(167,139,250,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 30% at 20% 80%, rgba(232,121,249,0.08) 0%, transparent 60%);
+      pointer-events: none;
     }
 
-    ::-webkit-scrollbar-track {
-      background: #0a0a0a;
+    #splash-spark {
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      margin-bottom: 0.6rem;
+      position: relative;
+      z-index: 1;
+      animation: sp-pop 0.55s cubic-bezier(0.22,1,0.36,1) both;
     }
 
-    ::-webkit-scrollbar-thumb {
-      background: #333;
-      border-radius: 4px;
+    #splash-logo {
+      font-family: 'Syne', system-ui, sans-serif;
+      font-size: clamp(2.4rem, 8vw, 3.75rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #f0eefc;
+      line-height: 1;
+      position: relative;
+      z-index: 1;
+      animation: sp-pop 0.65s 0.05s cubic-bezier(0.22,1,0.36,1) both;
     }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--accent);
-    }
-
-    /* Utilities */
-    .glass-panel {
-      background: rgba(20, 20, 20, 0.6);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .acid-text {
-      color: var(--accent);
-    }
-
-    .acid-bg {
-      background-color: var(--accent);
-      color: black;
-    }
-
-    /* Marquee Animation */
-    @keyframes marquee {
-      0% {
-        transform: translateX(0);
-      }
-
-      100% {
-        transform: translateX(-50%);
-      }
-    }
-
-    .animate-marquee {
-      animation: marquee 20s linear infinite;
-    }
-
-    /* Smooth Reveal */
-    .reveal-text {
-      background-clip: text;
+    #splash-logo span {
+      background: linear-gradient(135deg, #a78bfa 0%, #e879f9 55%, #38bdf8 100%);
       -webkit-background-clip: text;
-      color: transparent;
-      background-image: linear-gradient(to top, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.5));
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #splash-tagline {
+      margin-top: 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.68rem, 2vw, 0.82rem);
+      color: rgba(160,155,196,0.8);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      height: 1.35em;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      animation: sp-fade 0.7s 0.35s ease both;
+    }
+    #splash-tagline-inner {
+      display: flex;
+      flex-direction: column;
+      animation: sp-cycle 7.2s 1.2s steps(1) infinite;
+    }
+    #splash-tagline-inner span {
+      height: 1.35em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    #splash-bar {
+      margin-top: 2.25rem;
+      width: clamp(140px, 28vw, 220px);
+      height: 2px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      animation: sp-fade 0.6s 0.25s ease both;
+    }
+    #splash-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a78bfa, #e879f9, #38bdf8);
+      animation: sp-bar 2s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+
+    #splash-dots {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 1.4rem;
+      position: relative;
+      z-index: 1;
+      animation: sp-fade 0.6s 0.45s ease both;
+    }
+    #splash-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #a78bfa;
+      animation: sp-bounce 1.4s ease-in-out infinite;
+    }
+    #splash-dots span:nth-child(2) { animation-delay: 0.18s; background: #e879f9; }
+    #splash-dots span:nth-child(3) { animation-delay: 0.36s; background: #38bdf8; }
+
+    @keyframes sp-pop {
+      from { opacity: 0; transform: scale(0.87) translateY(14px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes sp-fade {
+      from { opacity: 0; transform: translateY(9px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes sp-bar {
+      0%   { width: 0%; }
+      35%  { width: 45%; }
+      70%  { width: 78%; }
+      100% { width: 100%; }
+    }
+    @keyframes sp-bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40%            { transform: translateY(-7px); opacity: 1; }
+    }
+    @keyframes sp-cycle {
+      0%   { transform: translateY(0); }
+      25%  { transform: translateY(-1.35em); }
+      50%  { transform: translateY(-2.7em); }
+      75%  { transform: translateY(-4.05em); }
+      100% { transform: translateY(0); }
     }
   </style>
 </head>
 
-<body class="antialiased min-h-screen relative selection:bg-[#ccff00] selection:text-black">
-  <div class="bg-noise"></div>
-  <div id="root" class="relative z-10"></div>
+<body>
+  <!-- Skip to main content (accessible, visually hidden until focused) -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ── Branded splash shown while React boots ── -->
+  <div id="splash" role="status" aria-label="Loading Portfoli AI">
+    <div id="splash-spark" aria-hidden="true">✦</div>
+    <div id="splash-logo">Portfoli<span>AI</span></div>
+    <div id="splash-tagline" aria-live="polite">
+      <div id="splash-tagline-inner">
+        <span>Initialising your workspace…</span>
+        <span>Loading AI capabilities…</span>
+        <span>Preparing your templates…</span>
+        <span>Almost ready to build…</span>
+      </div>
+    </div>
+    <div id="splash-bar" aria-hidden="true"><div id="splash-bar-fill"></div></div>
+    <div id="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- React root -->
+  <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
+
+  <!-- Dismiss splash once React injects content into #root -->
+  <script>
+    (function () {
+      var splash = document.getElementById('splash');
+      var observer = new MutationObserver(function () {
+        var root = document.getElementById('root');
+        if (root && root.firstElementChild) {
+          observer.disconnect();
+          setTimeout(function () {
+            splash.classList.add('splash-hidden');
+            splash.addEventListener('transitionend', function () {
+              if (splash.parentNode) splash.parentNode.removeChild(splash);
+            }, { once: true });
+          }, 120);
+        }
+      });
+      observer.observe(document.getElementById('root'), { childList: true, subtree: true });
+      // Hard fallback after 5 s
+      setTimeout(function () {
+        splash.classList.add('splash-hidden');
+      }, 5000);
+    })();
+  </script>
 </body>
 
 </html>

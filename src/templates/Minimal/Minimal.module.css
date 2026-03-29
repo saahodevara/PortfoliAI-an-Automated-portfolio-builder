@@ -1,0 +1,67 @@
+/* src/templates/Minimal/Minimal.module.css */
+.container {
+  display: flex;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+}
+
+.container.reverse {
+  flex-direction: row-reverse;
+}
+
+.sidebar {
+  width: 300px;
+  padding: 2rem;
+  border-right: 1px solid rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.main {
+  flex: 1;
+  padding: 4rem;
+  background-color: #fafafa;
+}
+
+.name {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #111;
+}
+
+.title {
+  font-size: 1.25rem;
+  color: #666;
+  margin-bottom: 2rem;
+}
+
+.bio {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #333;
+}
+
+.hero {
+  max-width: 800px;
+}
+
+.hero h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.experienceItem {
+  margin-bottom: 2rem;
+}
+
+.experienceItem h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.experienceItem p {
+  color: #555;
+}
